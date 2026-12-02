@@ -4,7 +4,7 @@ Master tracker for building **voice-agent**. Allowed statuses: `Not started` | `
 
 | Phase | Scope | Status | Checklist |
 |---|---|---|---|
-| Phase 0 | Repo setup, virtualenv, FastAPI `/health`, config, logging, lint, CI | Not started | [phase-0-setup.md](phase-0-setup.md) |
+| Phase 0 | Repo setup, virtualenv, FastAPI `/health`, config, logging, lint, CI | Done | [phase-0-setup.md](phase-0-setup.md) |
 | Phase 1 | End-to-end streaming STT → LLM → TTS voice loop MVP | Not started | [phase-1-voice-loop-mvp.md](phase-1-voice-loop-mvp.md) |
 | Phase 2 | DB schema, seed data, tool schemas, slot state, booking/reschedule/cancel | Not started | [phase-2-booking-brain.md](phase-2-booking-brain.md) |
 | Phase 3 | Full streaming, VAD/endpointing, barge-in, fillers, `<800ms` latency | Not started | [phase-3-realtime-quality.md](phase-3-realtime-quality.md) |

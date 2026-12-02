@@ -11,14 +11,14 @@ Establish a reproducible local development environment, runnable FastAPI service
 - Working `Makefile` targets (`setup`, `run`, `test`, `lint`), pre-commit hooks, and GitHub Actions CI workflow
 
 ## Task Checklist
-- [ ] Pin Python version (3.11+) and initialize `pyproject.toml` with FastAPI, Uvicorn, Pydantic Settings, Ruff, and Pytest.
-- [ ] Wire `make setup` to create `.venv`, install backend dependencies, and copy `.env.example` if `.env` is absent.
-- [ ] Implement `backend/app/core/config.py` using `pydantic-settings` to validate `STT_API_KEY`, `LLM_API_KEY`, `TTS_API_KEY`, `DATABASE_URL`, and `ENV`.
-- [ ] Implement structured JSON logging in `backend/app/core/logging.py` supporting `call_id` and `turn_id` context fields.
-- [ ] Create FastAPI app factory in `backend/app/main.py` and register `GET /health` in `backend/app/api/health.py` returning service status, `env`, and timestamp.
-- [ ] Add initial smoke test `backend/tests/test_health.py` verifying `GET /health` returns HTTP `200` and expected payload.
-- [ ] Configure `ruff` (lint + format) and `.pre-commit-config.yaml`; wire `make lint`, `make test`, and `make run`.
-- [ ] Add `.github/workflows/ci.yml` to run lint and unit tests on push and pull requests.
+- [x] Pin Python version (3.11+) and initialize `pyproject.toml` with FastAPI, Uvicorn, Pydantic Settings, Ruff, and Pytest.
+- [x] Wire `make setup` to create `.venv`, install backend dependencies, and copy `.env.example` if `.env` is absent.
+- [x] Implement `backend/app/core/config.py` using `pydantic-settings` to validate `STT_API_KEY`, `LLM_API_KEY`, `TTS_API_KEY`, `DATABASE_URL`, and `ENV`.
+- [x] Implement structured JSON logging in `backend/app/core/logging.py` supporting `call_id` and `turn_id` context fields.
+- [x] Create FastAPI app factory in `backend/app/main.py` and register `GET /health` in `backend/app/api/health.py` returning service status, `env`, and timestamp.
+- [x] Add initial smoke test `backend/tests/test_health.py` verifying `GET /health` returns HTTP `200` and expected payload.
+- [x] Configure `ruff` (lint + format) and `.pre-commit-config.yaml`; wire `make lint`, `make test`, and `make run`.
+- [x] Add `.github/workflows/ci.yml` to run lint and unit tests on push and pull requests.
 
 ## Exit Criteria
 - `make setup && make lint && make test` passes on a clean clone.
