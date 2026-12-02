@@ -1,5 +1,8 @@
 # Phase 5: Frontend Call UI & Operations Dashboard
 
+**Owners**: Khushal (Call Screen, WebSocket Audio Client, Live Transcript, Latency/Cost UI) & Manthan (Backend `/api/*` Dashboard Endpoints, Bookings Panel, Admin Call History)  
+**Branches**: `khushal/phase-5-call-ui`, `manthan/phase-5-dashboard-api`
+
 ## Goal
 Build a clean, responsive, mobile-friendly web UI featuring a live voice call screen with mic controls and real-time transcript, alongside operational panels for bookings, latency/cost telemetry, and call history.
 

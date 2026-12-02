@@ -1,13 +1,20 @@
 .PHONY: setup run test lint
 
+VENV ?= .venv
+PYTHON := $(if $(wildcard $(VENV)/Scripts/python.exe),$(VENV)/Scripts/python.exe,$(VENV)/bin/python)
+
 setup:
-	@echo "TODO (Phase 0): create virtualenv, install backend/frontend dependencies, and initialize DB"
+	@if [ ! -d "$(VENV)" ]; then python -m venv $(VENV); fi
+	$(PYTHON) -m pip install --upgrade pip
+	$(PYTHON) -m pip install -e ".[dev]"
+	@if [ ! -f ".env" ]; then cp .env.example .env; fi
 
 run:
-	@echo "TODO (Phase 0/1): start backend FastAPI server and frontend dev server"
+	$(PYTHON) -m uvicorn app.main:app --app-dir backend --reload --host 0.0.0.0 --port 8000
 
 test:
-	@echo "TODO (Phase 0/4): run pytest unit, integration, and scripted dialogue tests"
+	$(PYTHON) -m pytest
 
 lint:
-	@echo "TODO (Phase 0): run ruff/mypy/formatter and frontend lint checks"
+	$(PYTHON) -m ruff check backend
+	$(PYTHON) -m ruff format --check backend

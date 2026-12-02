@@ -56,3 +56,16 @@ Concise log of architectural decisions, tradeoffs, and default assumptions for `
   7. **Sample domain**: Seed `data/` with a generic appointment-based service clinic (services, 14-day slots, FAQs) that can be swapped via JSON files.
 - **Alternatives Considered**: Heavy Docker/Postgres orchestration upfront, vendor-locked SDK calls directly inside WebSocket handlers, or Twilio-first audio transport.
 - **Consequences**: Zero infrastructure friction on day one; any component (DB, frontend, or voice vendor) can be swapped independently in later phases.
+
+## ADR-0004: Parallel work split between Khushal and Manthan
+- **Status**: Accepted
+- **Date**: 2026-12-02
+- **Context**: Two developers (**Khushal** and **Manthan**) are building `voice-agent` simultaneously and need to ship phases in parallel without merge conflicts.
+- **Decision**: Partition ownership along clean vertical module boundaries and separate Git branches:
+  - **Khushal** owns the real-time audio & call UI track: `backend/app/voice/`, `backend/app/api/ws_voice.py`, `backend/app/core/metrics.py`, and `frontend/` Call Screen (Phases 1, 3, and 5 Call UI).
+  - **Manthan** owns the booking brain, data, reliability & admin API track: `backend/app/db/`, `backend/app/tools/`, `backend/app/agent/`, `backend/app/api/routes_*.py`, `data/`, `scripts/`, and `backend/tests/dialogues/` (Phases 2, 4, and 5 Dashboard APIs/Bookings).
+  - Integration happens through a narrow `DialogEngine` interface (`handle_turn(call_id, transcript) -> AsyncIterator[str]`), and shared files (`backend/app/main.py`, `pyproject.toml`, `.env.example`) are only updated at coordinated merge points.
+- **Alternatives Considered**:
+  - *Sequential phase-by-phase pairing*: Avoids conflicts but halves parallel throughput.
+  - *Splitting by frontend vs. backend only*: Leaves Phase 1–4 bottlenecked on one backend developer.
+- **Consequences**: Phases 1 & 2 and Phases 3 & 4 run concurrently with near-zero file overlap; requires keeping the `DialogEngine` interface stable across merges.

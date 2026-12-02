@@ -1,5 +1,8 @@
 # Phase 3: Real-Time Quality & Latency (<800ms)
 
+**Owner**: Khushal *(runs in parallel with Manthan's Phase 4)*  
+**Branch**: `khushal/phase-3-realtime`
+
 ## Goal
 Optimize the voice pipeline for natural, interruption-safe real-time conversation with end-to-end streaming, tuned endpointing, barge-in cancellation, filler phrases during tool execution, and sub-800ms time-to-first-audio.
 

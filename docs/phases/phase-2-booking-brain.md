@@ -1,5 +1,8 @@
 # Phase 2: Booking Brain & Persistence
 
+**Owner**: Manthan *(runs in parallel with Khushal's Phase 1)*  
+**Branch**: `manthan/phase-2-booking-brain`
+
 ## Goal
 Add deterministic appointment intelligence backed by a relational database, strict slot-filling state, tool calling with JSON schemas, explicit user confirmation, and idempotent booking/reschedule/cancel operations.
 

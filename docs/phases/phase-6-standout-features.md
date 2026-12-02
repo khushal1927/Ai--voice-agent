@@ -1,5 +1,8 @@
 # Phase 6: Standout Features (Pick 1–2)
 
+**Owners**: Khushal & Manthan (split 1 feature each if two are selected)  
+**Branches**: `khushal/phase-6-*`, `manthan/phase-6-*`
+
 ## Goal
 Evaluate high-impact optional modules against hackathon time, latency, cost, and reliability tradeoffs, then implement **at most 1–2** selected features cleanly without destabilizing the core loop.
 
