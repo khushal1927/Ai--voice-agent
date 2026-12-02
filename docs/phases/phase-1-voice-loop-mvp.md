@@ -1,5 +1,8 @@
 # Phase 1: Voice Loop MVP
 
+**Owner**: Khushal *(runs in parallel with Manthan's Phase 2)*  
+**Branch**: `khushal/phase-1-voice-loop`
+
 ## Goal
 Build the first end-to-end conversational voice loop—mic audio → streaming STT → LLM reply → TTS → audio playback—using a minimal CLI or simple browser mic test page.
 

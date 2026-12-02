@@ -1,5 +1,8 @@
 # Phase 7: Demo, Polish & Submission
 
+**Owners**: Khushal & Manthan (Joint)  
+**Branch**: `main` (post-freeze polish)
+
 ## Goal
 Freeze features early, polish documentation and UX, rehearse a crisp end-to-end live demo (plus backup recording), and finalize hackathon submission artifacts.
 

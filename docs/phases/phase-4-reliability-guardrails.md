@@ -1,5 +1,8 @@
 # Phase 4: Reliability, Guardrails & Automated Eval
 
+**Owner**: Manthan *(runs in parallel with Khushal's Phase 3)*  
+**Branch**: `manthan/phase-4-guardrails`
+
 ## Goal
 Harden the agent against LLM hallucinations, noisy audio, provider timeouts, and out-of-scope requests, backed by a curated FAQ knowledge base and an automated 15–20 dialogue test suite.
 

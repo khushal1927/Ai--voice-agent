@@ -1,5 +1,8 @@
 # Phase 0: Setup & Backend Skeleton
 
+**Owner**: Khushal & Manthan (Completed)  
+**Branch**: `phase-0-setup`
+
 ## Goal
 Establish a reproducible local development environment, runnable FastAPI service skeleton with `/health`, typed environment configuration, structured JSON logging, linting, and baseline CI.
 
