@@ -52,9 +52,14 @@ async def _run_voice_turn(
                 reply_parts.append(chunk.text)
                 yield chunk.text
 
-    await websocket.send_json({"type": "state", "state": "speaking"})
-    async for audio_frame in tts.synthesize_stream(_llm_text_stream()):
-        await websocket.send_bytes(audio_frame)
+    try:
+        await websocket.send_json({"type": "state", "state": "speaking"})
+        async for audio_frame in tts.synthesize_stream(_llm_text_stream()):
+            await websocket.send_bytes(audio_frame)
+    except Exception:
+        if history and history[-1]["role"] == "user":
+            history.pop()
+        raise
 
     assistant_reply = "".join(reply_parts).strip()
     if assistant_reply:
