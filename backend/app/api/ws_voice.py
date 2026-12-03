@@ -136,22 +136,34 @@ async def voice_gateway(websocket: WebSocket) -> None:
                             await websocket.send_json({"type": "state", "state": "listening"})
                 elif msg_type == "end_of_speech":
                     if not audio_buffer:
+                        await websocket.send_json(
+                            {
+                                "type": "error",
+                                "message": "No audio captured; please speak for at least 1 second.",
+                            }
+                        )
                         continue
                     buffered = audio_buffer
                     audio_buffer = []
 
                     final_text = ""
-                    async for event in stt.transcribe_stream(_iter_bytes(buffered)):
-                        await websocket.send_json(
-                            {
-                                "type": "transcript",
-                                "text": event.text,
-                                "is_final": event.is_final,
-                                "confidence": event.confidence,
-                            }
-                        )
-                        if event.is_final:
-                            final_text = event.text.strip()
+                    try:
+                        async for event in stt.transcribe_stream(_iter_bytes(buffered)):
+                            await websocket.send_json(
+                                {
+                                    "type": "transcript",
+                                    "text": event.text,
+                                    "is_final": event.is_final,
+                                    "confidence": event.confidence,
+                                }
+                            )
+                            if event.is_final:
+                                final_text = event.text.strip()
+                    except Exception as exc:
+                        logger.exception("STT failed")
+                        await websocket.send_json({"type": "error", "message": f"STT error: {exc}"})
+                        await websocket.send_json({"type": "state", "state": "listening"})
+                        continue
 
                     if final_text:
                         turn_num += 1
