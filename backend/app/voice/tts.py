@@ -91,6 +91,41 @@ class OpenAITTSProvider:
                         yield audio_chunk
 
 
+class DeepgramTTSProvider:
+    """Streaming TTS adapter using Deepgram Aura /v1/speak endpoint."""
+
+    def __init__(self, api_key: str, *, model: str = "aura-asteria-en") -> None:
+        self._api_key = api_key
+        self._model = model
+
+    async def synthesize_stream(self, text_chunks: AsyncIterator[str]) -> AsyncIterator[bytes]:
+        collected: list[str] = []
+        async for chunk in text_chunks:
+            collected.append(chunk)
+        text = "".join(collected).strip()
+        if not text:
+            return
+
+        url = "https://api.deepgram.com/v1/speak"
+        params = {"model": self._model}
+        headers = {
+            "Authorization": f"Token {self._api_key}",
+            "Content-Type": "application/json",
+        }
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            async with client.stream(
+                "POST",
+                url,
+                params=params,
+                headers=headers,
+                json={"text": text},
+            ) as resp:
+                resp.raise_for_status()
+                async for audio_chunk in resp.aiter_bytes(chunk_size=4096):
+                    if audio_chunk:
+                        yield audio_chunk
+
+
 def _is_configured(key: str) -> bool:
     return bool(key) and not key.startswith("your_") and not key.startswith("replace_with_")
 
@@ -98,6 +133,12 @@ def _is_configured(key: str) -> bool:
 def create_tts_provider(settings: Settings) -> TTSProvider:
     """Select live TTS provider when configured, otherwise return MockTTSProvider."""
     if _is_configured(settings.tts_api_key):
+        use_deepgram = settings.tts_provider == "deepgram" or (
+            settings.tts_provider == "auto" and settings.tts_api_key == settings.stt_api_key
+        )
+        if use_deepgram:
+            logger.info("Using DeepgramTTSProvider")
+            return DeepgramTTSProvider(api_key=settings.tts_api_key)
         logger.info("Using OpenAITTSProvider")
         return OpenAITTSProvider(api_key=settings.tts_api_key)
     logger.info("TTS_API_KEY not configured; using MockTTSProvider")

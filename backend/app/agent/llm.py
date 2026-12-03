@@ -113,7 +113,11 @@ def _is_configured(key: str) -> bool:
 def create_llm_provider(settings: Settings) -> LLMProvider:
     """Select live LLM provider when configured, otherwise return MockLLMProvider."""
     if _is_configured(settings.llm_api_key):
-        logger.info("Using OpenAICompatibleLLMProvider")
-        return OpenAICompatibleLLMProvider(api_key=settings.llm_api_key)
+        logger.info("Using OpenAICompatibleLLMProvider (model=%s)", settings.llm_model)
+        return OpenAICompatibleLLMProvider(
+            api_key=settings.llm_api_key,
+            base_url=settings.llm_base_url,
+            model=settings.llm_model,
+        )
     logger.info("LLM_API_KEY not configured; using MockLLMProvider")
     return MockLLMProvider()

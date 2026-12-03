@@ -1,6 +1,15 @@
+import pytest
 from fastapi.testclient import TestClient
 
+from app.core.config import Settings
 from app.main import create_app
+from app.voice.tts import DeepgramTTSProvider, create_tts_provider
+
+
+@pytest.fixture
+def mock_voice_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Force deterministic Mock* voice providers regardless of local `.env`."""
+    monkeypatch.setattr("app.api.ws_voice.get_settings", lambda: Settings(_env_file=None))
 
 
 def test_mic_test_page_served() -> None:
@@ -10,7 +19,7 @@ def test_mic_test_page_served() -> None:
     assert "voice-agent" in response.text
 
 
-def test_ws_voice_audio_turn_end_to_end() -> None:
+def test_ws_voice_audio_turn_end_to_end(mock_voice_settings: None) -> None:
     client = TestClient(create_app())
     with client.websocket_connect("/ws/voice") as ws:
         session_msg = ws.receive_json()
@@ -47,7 +56,7 @@ def test_ws_voice_audio_turn_end_to_end() -> None:
         assert ws.receive_json() == {"type": "state", "state": "listening"}
 
 
-def test_ws_voice_multi_turn_text_input() -> None:
+def test_ws_voice_multi_turn_text_input(mock_voice_settings: None) -> None:
     client = TestClient(create_app())
     with client.websocket_connect("/ws/voice") as ws:
         ws.receive_json()  # session
@@ -62,3 +71,14 @@ def test_ws_voice_multi_turn_text_input() -> None:
         assert "9 am to 6 pm" in reply["text"].lower()
         assert ws.receive_json()["type"] == "audio_end"
         assert ws.receive_json() == {"type": "state", "state": "listening"}
+
+
+def test_create_tts_provider_auto_selects_deepgram_when_matching_stt_key() -> None:
+    settings = Settings(
+        _env_file=None,
+        stt_api_key="dg-test-key",
+        tts_api_key="dg-test-key",
+        tts_provider="auto",
+    )
+    provider = create_tts_provider(settings)
+    assert isinstance(provider, DeepgramTTSProvider)

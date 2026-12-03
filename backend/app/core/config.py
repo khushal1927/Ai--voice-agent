@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     tts_api_key: str = ""
 
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_model: str = "gpt-4o-mini"
+    tts_provider: Literal["auto", "openai", "deepgram"] = "auto"
+
     def missing_voice_keys(self) -> list[str]:
         """Return names of missing or placeholder API keys required for live voice turns."""
         required = {
