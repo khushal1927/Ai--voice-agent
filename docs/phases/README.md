@@ -9,7 +9,7 @@ Allowed statuses: `Not started` | `In progress` | `Done`.
 | Phase | Scope | Priority | Owner | Status | Checklist |
 |---|---|---|---|---|---|
 | Phase 0 | Repo setup, virtualenv, FastAPI `/health`, config, logging, lint, CI | **Must** | Khushal & Manthan | Done | [phase-0-setup.md](phase-0-setup.md) |
-| Phase 1 | End-to-end streaming STT → LLM → TTS voice loop MVP | **Must** | **Khushal** | In progress | [phase-1-voice-loop-mvp.md](phase-1-voice-loop-mvp.md) |
+| Phase 1 | End-to-end streaming STT → LLM → TTS voice loop MVP | **Must** | **Khushal** | Done | [phase-1-voice-loop-mvp.md](phase-1-voice-loop-mvp.md) |
 | Phase 2 | DB schema, identity check, verify-before-confirm, slot re-check, MCP server | **Must** | **Manthan** | Not started | [phase-2-booking-brain.md](phase-2-booking-brain.md) |
 | Phase 3 | Full streaming, barge-in, P95 `<=2.0s` (`<800ms` goal), Cost per Resolved Call | **Must** | **Khushal** | Not started | [phase-3-realtime-quality.md](phase-3-realtime-quality.md) |
 | Phase 4 | 10-scenario automated suite, timeout recovery, KB "I don't know", handoff | **Must** | **Manthan** | Not started | [phase-4-reliability-guardrails.md](phase-4-reliability-guardrails.md) |

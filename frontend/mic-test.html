@@ -49,7 +49,7 @@
     let ws = null;
     let mediaRecorder = null;
     let audioChunks = [];
-    let pendingSends = [];
+    let recordedBlobs = [];
 
     function addLog(cls, text) {
       const div = document.createElement("div");
@@ -103,22 +103,18 @@
 
     talkBtn.onclick = async () => {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } });
-      pendingSends = [];
+      recordedBlobs = [];
       mediaRecorder = new MediaRecorder(stream);
       mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0 && ws?.readyState === WebSocket.OPEN) {
-          const p = e.data.arrayBuffer().then((buf) => {
-            if (ws?.readyState === WebSocket.OPEN) ws.send(buf);
-          });
-          pendingSends.push(p);
-        }
+        if (e.data.size > 0) recordedBlobs.push(e.data);
       };
       mediaRecorder.onstop = async () => {
         mediaRecorder.stream.getTracks().forEach((t) => t.stop());
-        await Promise.all(pendingSends);
-        pendingSends = [];
+        const blob = new Blob(recordedBlobs, { type: mediaRecorder.mimeType || "audio/webm" });
+        recordedBlobs = [];
         if (ws?.readyState === WebSocket.OPEN) {
-          addLog("sys", "Sending audio...");
+          addLog("sys", `Sending audio (${blob.size} bytes)...`);
+          ws.send(await blob.arrayBuffer());
           ws.send(JSON.stringify({ type: "end_of_speech" }));
         }
       };

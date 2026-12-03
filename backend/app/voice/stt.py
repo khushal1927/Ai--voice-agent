@@ -66,6 +66,12 @@ class DeepgramSTTProvider:
         alt = data.get("results", {}).get("channels", [{}])[0].get("alternatives", [{}])[0]
         transcript = alt.get("transcript", "").strip()
         confidence = float(alt.get("confidence", 0.0))
+        logger.info(
+            "Deepgram STT response (bytes=%d, confidence=%.2f, chars=%d)",
+            len(buffer),
+            confidence,
+            len(transcript),
+        )
         if transcript:
             yield TranscriptEvent(text=transcript, is_final=True, confidence=confidence)
 

@@ -145,6 +145,8 @@ async def voice_gateway(websocket: WebSocket) -> None:
                         continue
                     buffered = audio_buffer
                     audio_buffer = []
+                    total_bytes = sum(len(chunk) for chunk in buffered)
+                    logger.info("Processing audio turn (bytes=%d)", total_bytes)
 
                     final_text = ""
                     try:
@@ -165,22 +167,35 @@ async def voice_gateway(websocket: WebSocket) -> None:
                         await websocket.send_json({"type": "state", "state": "listening"})
                         continue
 
-                    if final_text:
-                        turn_num += 1
-                        try:
-                            await _run_voice_turn(
-                                websocket=websocket,
-                                call_id=call_id,
-                                turn_num=turn_num,
-                                history=history,
-                                llm=llm,
-                                tts=tts,
-                                user_text=final_text,
-                            )
-                        except Exception as exc:
-                            logger.exception("Voice turn failed")
-                            await websocket.send_json({"type": "error", "message": str(exc)})
-                            await websocket.send_json({"type": "state", "state": "listening"})
+                    if not final_text:
+                        logger.warning("No speech detected in audio (bytes=%d)", total_bytes)
+                        await websocket.send_json(
+                            {
+                                "type": "error",
+                                "message": (
+                                    f"No speech detected ({total_bytes} bytes). "
+                                    "Please check your mic and speak clearly."
+                                ),
+                            }
+                        )
+                        await websocket.send_json({"type": "state", "state": "listening"})
+                        continue
+
+                    turn_num += 1
+                    try:
+                        await _run_voice_turn(
+                            websocket=websocket,
+                            call_id=call_id,
+                            turn_num=turn_num,
+                            history=history,
+                            llm=llm,
+                            tts=tts,
+                            user_text=final_text,
+                        )
+                    except Exception as exc:
+                        logger.exception("Voice turn failed")
+                        await websocket.send_json({"type": "error", "message": str(exc)})
+                        await websocket.send_json({"type": "state", "state": "listening"})
     except WebSocketDisconnect:
         logger.info("Voice WebSocket disconnected")
     finally:

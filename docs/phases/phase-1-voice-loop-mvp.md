@@ -21,7 +21,7 @@ Build the first end-to-end conversational voice loop—mic audio → streaming S
 - [x] Build `WS /ws/voice` endpoint in `backend/app/api/ws_voice.py` to manage session audio input, transcript dispatch, and audio output frames.
 - [x] Create a minimal browser mic capture + playback test page (or CLI audio loop in `scripts/voice_cli.py`) to stream audio to `/ws/voice`.
 - [x] Wire a basic single-turn state machine (Listening → Thinking → Speaking) and log transcript and reply text per turn.
-- [ ] Verify a 5-turn natural conversation end-to-end on real microphone input and save sample latency measurements.
+- [x] Verify a 5-turn natural conversation end-to-end on real microphone input and save sample latency measurements.
 
 ## Exit Criteria
 - User speaks into a mic, hears a coherent spoken reply, and completes a multi-turn conversation without manual restarts.
