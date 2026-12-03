@@ -14,13 +14,13 @@ Build the first end-to-end conversational voice loop—mic audio → streaming S
 - Simple browser mic test page (or Python CLI mic client in `scripts/`) to verify live conversation
 
 ## Task Checklist
-- [ ] Define abstract interfaces for `STTProvider`, `LLMProvider`, and `TTSProvider` in `backend/app/voice/` and `backend/app/agent/` to keep vendor SDKs swappable.
-- [ ] Implement streaming STT client accepting PCM16/WebM audio chunks and emitting partial and final transcripts.
-- [ ] Implement LLM chat client configured for short, natural spoken responses (1–2 sentences, no markdown formatting).
-- [ ] Implement TTS client converting assistant text replies into playable audio frames (PCM/MP3/WAV).
-- [ ] Build `WS /ws/voice` endpoint in `backend/app/api/ws_voice.py` to manage session audio input, transcript dispatch, and audio output frames.
-- [ ] Create a minimal browser mic capture + playback test page (or CLI audio loop in `scripts/voice_cli.py`) to stream audio to `/ws/voice`.
-- [ ] Wire a basic single-turn state machine (Listening → Thinking → Speaking) and log transcript and reply text per turn.
+- [x] Define abstract interfaces for `STTProvider`, `LLMProvider`, and `TTSProvider` in `backend/app/voice/` and `backend/app/agent/` to keep vendor SDKs swappable.
+- [x] Implement streaming STT client accepting PCM16/WebM audio chunks and emitting partial and final transcripts.
+- [x] Implement LLM chat client configured for short, natural spoken responses (1–2 sentences, no markdown formatting).
+- [x] Implement TTS client converting assistant text replies into playable audio frames (PCM/MP3/WAV).
+- [x] Build `WS /ws/voice` endpoint in `backend/app/api/ws_voice.py` to manage session audio input, transcript dispatch, and audio output frames.
+- [x] Create a minimal browser mic capture + playback test page (or CLI audio loop in `scripts/voice_cli.py`) to stream audio to `/ws/voice`.
+- [x] Wire a basic single-turn state machine (Listening → Thinking → Speaking) and log transcript and reply text per turn.
 - [ ] Verify a 5-turn natural conversation end-to-end on real microphone input and save sample latency measurements.
 
 ## Exit Criteria
