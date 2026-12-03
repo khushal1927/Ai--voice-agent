@@ -1,7 +1,7 @@
 # Khushal's Implementation Guide (Phases 1, 3, 5 & 6)
 
 This guide explains **what** was built in your track, **why** each piece exists for the PS-01 brief, and **how** it works under the hood—plus the exact handoff points where **Manthan's** Phase 2/4/5 work plugs in without merge conflicts.
-this is for my personal understanding
+
 
 ---
 
