@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>voice-agent — Phase 1 Mic Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; background: #0f172a; color: #e2e8f0; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.85rem; background: #1e293b; border: 1px solid #334155; }
+    .controls { display: flex; gap: 0.75rem; margin: 1rem 0; flex-wrap: wrap; }
+    button { padding: 0.65rem 1.1rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; background: #3b82f6; color: white; }
+    button.stop { background: #ef4444; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .text-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    input { flex: 1; padding: 0.6rem; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; }
+    #log { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 1rem; height: 320px; overflow-y: auto; font-size: 0.92rem; line-height: 1.5; }
+    .user { color: #38bdf8; }
+    .bot { color: #4ade80; }
+    .sys { color: #94a3b8; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>voice-agent — Phase 1 Mic Loop Test</h1>
+  <span class="badge" id="state">disconnected</span>
+
+  <div class="controls">
+    <button id="connectBtn">Connect WS</button>
+    <button id="talkBtn" disabled>Hold / Click to Talk</button>
+    <button id="stopBtn" class="stop" disabled>Send Turn</button>
+  </div>
+
+  <div class="text-row">
+    <input id="textInput" placeholder="Or type a message to test LLM + TTS..." />
+    <button id="sendTextBtn" disabled>Send Text</button>
+  </div>
+
+  <div id="log"></div>
+
+  <script>
+    const stateEl = document.getElementById("state");
+    const logEl = document.getElementById("log");
+    const connectBtn = document.getElementById("connectBtn");
+    const talkBtn = document.getElementById("talkBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const textInput = document.getElementById("textInput");
+    const sendTextBtn = document.getElementById("sendTextBtn");
+
+    let ws = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordedBlobs = [];
+
+    function addLog(cls, text) {
+      const div = document.createElement("div");
+      div.className = cls;
+      div.textContent = text;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    connectBtn.onclick = () => {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws/voice`);
+      ws.binaryType = "arraybuffer";
+
+      ws.onopen = () => {
+        talkBtn.disabled = false;
+        sendTextBtn.disabled = false;
+        addLog("sys", "Connected to /ws/voice");
+      };
+
+      ws.onmessage = async (event) => {
+        if (event.data instanceof ArrayBuffer) {
+          audioChunks.push(event.data);
+          return;
+        }
+        const msg = JSON.parse(event.data);
+        if (msg.type === "state") stateEl.textContent = msg.state;
+        if (msg.type === "error") {
+          audioChunks = [];
+          addLog("sys", `Error: ${msg.message}`);
+        }
+        if (msg.type === "transcript" && msg.is_final) addLog("user", `You: ${msg.text}`);
+        if (msg.type === "assistant_text") addLog("bot", `Agent (${msg.latency_ms} ms): ${msg.text}`);
+        if (msg.type === "audio_end" && audioChunks.length > 0) {
+          const blob = new Blob(audioChunks, { type: "audio/wav" });
+          audioChunks = [];
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          audio.play().catch(() => {});
+        }
+      };
+
+      ws.onclose = () => {
+        stateEl.textContent = "disconnected";
+        talkBtn.disabled = true;
+        stopBtn.disabled = true;
+        sendTextBtn.disabled = true;
+        addLog("sys", "Disconnected");
+      };
+    };
+
+    talkBtn.onclick = async () => {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } });
+      recordedBlobs = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedBlobs.push(e.data);
+      };
+      mediaRecorder.onstop = async () => {
+        mediaRecorder.stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(recordedBlobs, { type: mediaRecorder.mimeType || "audio/webm" });
+        recordedBlobs = [];
+        if (ws?.readyState === WebSocket.OPEN) {
+          addLog("sys", `Sending audio (${blob.size} bytes)...`);
+          ws.send(await blob.arrayBuffer());
+          ws.send(JSON.stringify({ type: "end_of_speech" }));
+        }
+      };
+      mediaRecorder.start(250);
+      talkBtn.disabled = true;
+      stopBtn.disabled = false;
+      addLog("sys", "Recording...");
+    };
+
+    stopBtn.onclick = () => {
+      mediaRecorder?.stop();
+      talkBtn.disabled = false;
+      stopBtn.disabled = true;
+    };
+
+    sendTextBtn.onclick = () => {
+      const text = textInput.value.trim();
+      if (!text || ws?.readyState !== WebSocket.OPEN) return;
+      ws.send(JSON.stringify({ type: "text_input", text }));
+      textInput.value = "";
+    };
+  </script>
+</body>
+</html>

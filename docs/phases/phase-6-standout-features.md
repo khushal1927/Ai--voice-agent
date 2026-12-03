@@ -13,7 +13,7 @@ Support natural **English + Hindi/Hinglish** code-mixed speech and noisy caller 
 - Mock sandbox APIs for calendar, CRM, and messaging (no brittle external integrations)
 
 ## Task Checklist
-- [ ] Configure STT adapter for English + Hindi/Hinglish code-switching (e.g., `en-IN` / multilingual mode) and document provider flag in `.env.example` (Khushal).
+- [x] Configure STT adapter for English + Hindi/Hinglish code-switching (e.g., `en-IN` / multilingual mode) and document provider flag in `.env.example` (Khushal).
 - [ ] Update LLM system prompt and slot-extraction guidance to understand code-mixed Hinglish phrases (e.g., *"Kal subah 11 baje dental cleaning book kar do"*) and reply clearly (Manthan).
 - [ ] Add Hinglish and simulated-noise test samples (`data/hinglish_samples.json` or `backend/tests/scenarios/scenario_07.md`) and verify Scenario 7 passes in `run_evals.py` (Manthan).
 - [ ] Verify mock sandbox adapters for calendar, CRM, and messaging log clean confirmation payloads without blocking the voice turn (Manthan).

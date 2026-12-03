@@ -13,13 +13,13 @@ Achieve natural, interruption-safe real-time conversation (`P95 turn latency <= 
 - Per-turn latency & cost instrumentation (`backend/app/core/metrics.py`) tracking STT seconds, LLM tokens, TTS characters, configurable price table, **P95 latency**, and **Cost per Successfully Resolved Call**
 
 ## Task Checklist
-- [ ] Upgrade STT integration to consume interim/partial transcripts and trigger turn processing cleanly on tuned endpointing.
-- [ ] Stream LLM output tokens through a sentence/clause chunker (`backend/app/voice/chunker.py`) into streaming TTS.
-- [ ] Tune VAD silence hangover (~350–500ms) and implement `<100ms` barge-in cancellation (flush client playback + cancel active LLM/TTS tasks, Scenario 6).
-- [ ] Emit contextual filler phrases when an MCP tool call exceeds ~250ms without polluting canonical dialog history.
-- [ ] Implement `backend/app/core/metrics.py` to record per-turn `stt_ms`, `llm_ttft_ms`, `tts_ttfb_ms`, `e2e_first_audio_ms`, and `turn_total_ms`.
-- [ ] Add configurable unit price table (`STT $/sec`, `LLM $/1k input/output tokens`, `TTS $/1k chars`) and compute per-call cost and **Cost per Successfully Resolved Call**.
-- [ ] Add P50 and **P95** turn-latency aggregation across calls so reports verify `P95 <= 2.0s` (and track progress toward `<800ms` first audio).
+- [x] Upgrade STT integration to consume interim/partial transcripts and trigger turn processing cleanly on tuned endpointing.
+- [x] Stream LLM output tokens through a sentence/clause chunker (`backend/app/voice/chunker.py`) into streaming TTS.
+- [x] Tune VAD silence hangover (~350–500ms) and implement `<100ms` barge-in cancellation (flush client playback + cancel active LLM/TTS tasks, Scenario 6).
+- [x] Emit contextual filler phrases when an MCP tool call exceeds ~250ms without polluting canonical dialog history.
+- [x] Implement `backend/app/core/metrics.py` to record per-turn `stt_ms`, `llm_ttft_ms`, `tts_ttfb_ms`, `e2e_first_audio_ms`, and `turn_total_ms`.
+- [x] Add configurable unit price table (`STT $/sec`, `LLM $/1k input/output tokens`, `TTS $/1k chars`) and compute per-call cost and **Cost per Successfully Resolved Call**.
+- [x] Add P50 and **P95** turn-latency aggregation across calls so reports verify `P95 <= 2.0s` (and track progress toward `<800ms` first audio).
 - [ ] Benchmark 20 spoken turns and tune model tier, chunking, and VAD until P50 first audio is `<800ms` and P95 turn latency is `<=2.0s`.
 
 ## Exit Criteria

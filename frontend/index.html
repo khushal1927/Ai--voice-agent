@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>voice-agent — Live Call &amp; Telemetry Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --blue: #3b82f6;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border); background: #0f172a; flex-wrap: wrap; gap: 0.5rem; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    .badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #1e293b; border: 1px solid #334155; }
+    .badge.listening { border-color: var(--green); color: #86efac; }
+    .badge.thinking { border-color: var(--amber); color: #fde68a; }
+    .badge.speaking { border-color: var(--blue); color: #93c5fd; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1rem; padding: 1rem 1.25rem; max-width: 1280px; margin: 0 auto; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
+    .card h2 { margin: 0; font-size: 0.98rem; color: #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    button { padding: 0.55rem 0.95rem; border: none; border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer; background: var(--blue); color: #fff; }
+    button.secondary { background: #334155; }
+    button.danger { background: var(--red); }
+    button.success { background: #16a34a; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .slots { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .pill { font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 6px; background: #1e293b; border: 1px solid #334155; color: var(--muted); }
+    .pill.filled { border-color: var(--green); color: #bbf7d0; }
+    #transcript { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem; height: 340px; overflow-y: auto; font-size: 0.9rem; line-height: 1.5; }
+    .msg { margin-bottom: 0.45rem; }
+    .msg.user { color: #38bdf8; }
+    .msg.agent { color: #4ade80; }
+    .msg.sys { color: var(--muted); font-size: 0.82rem; }
+    .msg.err { color: #fca5a5; }
+    .text-row { display: flex; gap: 0.5rem; }
+    input { flex: 1; padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: var(--text); }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+    .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.8rem; }
+    .kpi .label { font-size: 0.74rem; color: var(--muted); }
+    .kpi .val { font-size: 1.15rem; font-weight: 700; margin-top: 0.15rem; }
+    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+    .ok { color: #4ade80; }
+    .warn { color: #fbbf24; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 0.45rem 0.35rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .empty { color: var(--muted); font-size: 0.85rem; padding: 0.5rem 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>voice-agent — AI Appointment Receptionist</h1>
+    <div>
+      <span class="badge" id="callIdBadge">no call</span>
+      <span class="badge" id="stateBadge">disconnected</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- Left Column: Live Call Screen -->
+    <section class="card">
+      <h2>
+        <span>Live Voice Call</span>
+        <button id="resolveBtn" class="success" disabled>Mark Resolved</button>
+      </h2>
+
+      <div class="controls">
+        <button id="connectBtn">Connect Call</button>
+        <button id="talkBtn" disabled>Start Speaking</button>
+        <button id="sendBtn" class="danger" disabled>Send Turn</button>
+        <button id="bargeInBtn" class="secondary" disabled>Interrupt (Barge-In)</button>
+      </div>
+
+      <div class="slots" id="slotPills">
+        <span class="pill">service: —</span>
+        <span class="pill">date: —</span>
+        <span class="pill">time: —</span>
+        <span class="pill">name: —</span>
+        <span class="pill">phone: —</span>
+        <span class="pill">verified: false</span>
+      </div>
+
+      <div id="transcript"></div>
+
+      <div class="text-row">
+        <input id="textInput" placeholder="Type a message (or Hinglish query) to test..." />
+        <button id="sendTextBtn" disabled>Send Text</button>
+      </div>
+    </section>
+
+    <!-- Right Column: Latency, Cost & Live Bookings -->
+    <section style="display:flex; flex-direction:column; gap:1rem;">
+      <div class="card">
+        <h2>
+          <span>Latency &amp; Cost Observability</span>
+          <button id="refreshMetricsBtn" class="secondary" style="padding:0.3rem 0.65rem;font-size:0.76rem;">Refresh</button>
+        </h2>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">Cost / Resolved Call</div>
+            <div class="val" id="kpiCostResolved">$0.0000</div>
+            <div class="sub" id="kpiCallsCount">0 resolved / 0 calls</div>
+          </div>
+          <div class="kpi">
+            <div class="label">P95 Turn Latency</div>
+            <div class="val" id="kpiP95">0 ms</div>
+            <div class="sub">Brief target: &le; 2000 ms</div>
+          </div>
+          <div class="kpi">
+            <div class="label">P50 First Audio</div>
+            <div class="val" id="kpiP50">0 ms</div>
+            <div class="sub">Internal goal: &lt; 800 ms</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Last Turn Breakdown</div>
+            <div class="val" id="kpiLastFirstAudio">—</div>
+            <div class="sub" id="kpiLastStages">STT — | LLM — | TTS —</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Live Bookings</span>
+          <button id="refreshBookingsBtn" class="secondary" style="padding:0.3rem 0.65rem;font-size:0.76rem;">Refresh</button>
+        </h2>
+        <div id="bookingsContainer" class="empty">Checking /api/appointments...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const stateBadge = document.getElementById("stateBadge");
+    const callIdBadge = document.getElementById("callIdBadge");
+    const transcriptEl = document.getElementById("transcript");
+    const slotPillsEl = document.getElementById("slotPills");
+    const connectBtn = document.getElementById("connectBtn");
+    const talkBtn = document.getElementById("talkBtn");
+    const sendBtn = document.getElementById("sendBtn");
+    const bargeInBtn = document.getElementById("bargeInBtn");
+    const resolveBtn = document.getElementById("resolveBtn");
+    const textInput = document.getElementById("textInput");
+    const sendTextBtn = document.getElementById("sendTextBtn");
+
+    let ws = null;
+    let mediaRecorder = null;
+    let recordedBlobs = [];
+    let playbackQueue = [];
+    let currentAudio = null;
+    let isPlaying = false;
+
+    function addLine(cls, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${cls}`;
+      div.textContent = text;
+      transcriptEl.appendChild(div);
+      transcriptEl.scrollTop = transcriptEl.scrollHeight;
+    }
+
+    function setStateBadge(state) {
+      stateBadge.textContent = state;
+      stateBadge.className = `badge ${state}`;
+      bargeInBtn.disabled = !ws || ws.readyState !== WebSocket.OPEN || state !== "speaking";
+    }
+
+    function clearPlayback() {
+      playbackQueue = [];
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.src = "";
+        currentAudio = null;
+      }
+      isPlaying = false;
+    }
+
+    function enqueueAudio(arrayBuffer) {
+      playbackQueue.push(arrayBuffer);
+      if (!isPlaying) playNext();
+    }
+
+    function playNext() {
+      if (playbackQueue.length === 0) {
+        isPlaying = false;
+        return;
+      }
+      isPlaying = true;
+      const buf = playbackQueue.shift();
+      const blob = new Blob([buf], { type: "audio/mpeg" });
+      const url = URL.createObjectURL(blob);
+      currentAudio = new Audio(url);
+      currentAudio.onended = () => {
+        URL.revokeObjectURL(url);
+        playNext();
+      };
+      currentAudio.onerror = () => {
+        URL.revokeObjectURL(url);
+        playNext();
+      };
+      currentAudio.play().catch(() => playNext());
+    }
+
+    function renderSlots(slots) {
+      const keys = ["service", "date", "time", "name", "phone", "verified"];
+      slotPillsEl.innerHTML = keys.map((k) => {
+        const val = slots[k];
+        const filled = val !== undefined && val !== null && val !== "" && val !== false;
+        return `<span class="pill ${filled ? "filled" : ""}">${k}: ${val ?? "—"}</span>`;
+      }).join("");
+    }
+
+    async function refreshMetrics() {
+      try {
+        const res = await fetch("/api/metrics/summary");
+        if (!res.ok) return;
+        const m = await res.json();
+        document.getElementById("kpiCostResolved").textContent = `$${(m.cost_per_resolved_call_usd || 0).toFixed(5)}`;
+        document.getElementById("kpiCallsCount").textContent = `${m.resolved_calls} resolved / ${m.total_calls} calls`;
+        const p95 = document.getElementById("kpiP95");
+        p95.textContent = `${Math.round(m.p95_turn_latency_ms || 0)} ms`;
+        p95.className = `val ${(m.p95_turn_latency_ms || 0) <= 2000 ? "ok" : "warn"}`;
+        const p50 = document.getElementById("kpiP50");
+        p50.textContent = `${Math.round(m.p50_first_audio_ms || 0)} ms`;
+        p50.className = `val ${(m.p50_first_audio_ms || 0) < 800 ? "ok" : "warn"}`;
+      } catch {}
+    }
+
+    async function refreshBookings() {
+      const box = document.getElementById("bookingsContainer");
+      try {
+        const res = await fetch("/api/appointments");
+        if (res.status === 404) {
+          box.className = "empty";
+          box.textContent = "Bookings API (/api/appointments) waiting for Manthan's Phase 2/5 integration.";
+          return;
+        }
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          box.className = "empty";
+          box.textContent = "No appointments booked yet.";
+          return;
+        }
+        box.className = "";
+        box.innerHTML = `<table><thead><tr><th>Service</th><th>Date</th><th>Time</th><th>Name</th><th>Status</th></tr></thead><tbody>${
+          rows.map((r) => `<tr><td>${r.service || ""}</td><td>${r.date || ""}</td><td>${r.time || ""}</td><td>${r.name || ""}</td><td>${r.status || ""}</td></tr>`).join("")
+        }</tbody></table>`;
+      } catch {
+        box.className = "empty";
+        box.textContent = "Unable to reach /api/appointments.";
+      }
+    }
+
+    connectBtn.onclick = () => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.close();
+        return;
+      }
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws/voice`);
+      ws.binaryType = "arraybuffer";
+
+      ws.onopen = () => {
+        connectBtn.textContent = "Disconnect";
+        talkBtn.disabled = false;
+        sendTextBtn.disabled = false;
+        resolveBtn.disabled = false;
+        addLine("sys", "Connected to /ws/voice");
+      };
+
+      ws.onmessage = (event) => {
+        if (event.data instanceof ArrayBuffer) {
+          enqueueAudio(event.data);
+          return;
+        }
+        const msg = JSON.parse(event.data);
+        if (msg.type === "session") callIdBadge.textContent = msg.call_id;
+        if (msg.type === "state") setStateBadge(msg.state);
+        if (msg.type === "clear_audio") {
+          clearPlayback();
+          addLine("sys", "[Barge-in: audio cleared]");
+        }
+        if (msg.type === "filler") addLine("sys", `Filler: ${msg.text}`);
+        if (msg.type === "transcript" && msg.is_final) addLine("user", `Caller: ${msg.text}`);
+        if (msg.type === "assistant_text") addLine("agent", `Agent (${msg.first_audio_ms} ms 1st audio): ${msg.text}`);
+        if (msg.type === "slot_state") renderSlots(msg.slots);
+        if (msg.type === "error") addLine("err", `Error: ${msg.message}`);
+        if (msg.type === "metrics") {
+          document.getElementById("kpiLastFirstAudio").textContent = `${Math.round(msg.e2e_first_audio_ms)} ms`;
+          document.getElementById("kpiLastStages").textContent =
+            `STT ${Math.round(msg.stt_ms)} | LLM ${Math.round(msg.llm_ttft_ms)} | TTS ${Math.round(msg.tts_ttfb_ms)} | $${msg.call_cost_usd.toFixed(5)}`;
+          refreshMetrics();
+          refreshBookings();
+        }
+      };
+
+      ws.onclose = () => {
+        clearPlayback();
+        connectBtn.textContent = "Connect Call";
+        callIdBadge.textContent = "no call";
+        setStateBadge("disconnected");
+        talkBtn.disabled = true;
+        sendBtn.disabled = true;
+        sendTextBtn.disabled = true;
+        resolveBtn.disabled = true;
+        addLine("sys", "Disconnected");
+      };
+    };
+
+    talkBtn.onclick = async () => {
+      if (isPlaying && ws?.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "barge_in" }));
+        clearPlayback();
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } });
+      recordedBlobs = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedBlobs.push(e.data); };
+      mediaRecorder.onstop = async () => {
+        mediaRecorder.stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(recordedBlobs, { type: mediaRecorder.mimeType || "audio/webm" });
+        recordedBlobs = [];
+        if (ws?.readyState === WebSocket.OPEN) {
+          addLine("sys", `Sending audio (${blob.size} bytes)...`);
+          ws.send(await blob.arrayBuffer());
+          ws.send(JSON.stringify({ type: "end_of_speech" }));
+        }
+      };
+      mediaRecorder.start(250);
+      talkBtn.disabled = true;
+      sendBtn.disabled = false;
+      addLine("sys", "Recording...");
+    };
+
+    sendBtn.onclick = () => {
+      mediaRecorder?.stop();
+      talkBtn.disabled = false;
+      sendBtn.disabled = true;
+    };
+
+    bargeInBtn.onclick = () => {
+      if (ws?.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "barge_in" }));
+        clearPlayback();
+      }
+    };
+
+    resolveBtn.onclick = () => {
+      if (ws?.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "mark_resolved", resolved: true }));
+        addLine("sys", "Marked call as resolved.");
+        refreshMetrics();
+      }
+    };
+
+    sendTextBtn.onclick = () => {
+      const text = textInput.value.trim();
+      if (!text || ws?.readyState !== WebSocket.OPEN) return;
+      ws.send(JSON.stringify({ type: "text_input", text }));
+      textInput.value = "";
+    };
+    textInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendTextBtn.click(); });
+
+    document.getElementById("refreshMetricsBtn").onclick = refreshMetrics;
+    document.getElementById("refreshBookingsBtn").onclick = refreshBookings;
+    refreshMetrics();
+    refreshBookings();
+    setInterval(refreshBookings, 5000);
+  </script>
+</body>
+</html>
