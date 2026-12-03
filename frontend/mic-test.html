@@ -76,6 +76,7 @@
         }
         const msg = JSON.parse(event.data);
         if (msg.type === "state") stateEl.textContent = msg.state;
+        if (msg.type === "error") addLog("sys", `Error: ${msg.message}`);
         if (msg.type === "transcript" && msg.is_final) addLog("user", `You: ${msg.text}`);
         if (msg.type === "assistant_text") addLog("bot", `Agent (${msg.latency_ms} ms): ${msg.text}`);
         if (msg.type === "audio_end" && audioChunks.length > 0) {
