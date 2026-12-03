@@ -1,8 +1,8 @@
-"""Provider-agnostic Speech-to-Text and Text-to-Speech interfaces."""
+"""Provider-agnostic Speech-to-Text, Text-to-Speech, and DialogEngine interfaces."""
 
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 
 @dataclass(slots=True)
@@ -12,6 +12,37 @@ class TranscriptEvent:
     text: str
     is_final: bool
     confidence: float = 1.0
+
+
+@dataclass(slots=True)
+class DialogTurnEvent:
+    """Event emitted by a DialogEngine during a streaming turn.
+
+    Allows Manthan's Phase 2 booking engine to plug into Khushal's voice pipeline
+    with zero merge conflicts: emit ``token`` chunks as text streams, ``tool_name``
+    when a slow MCP tool starts/finishes, and ``slot_state`` snapshots for the UI.
+    """
+
+    token: str = ""
+    slot_state: dict[str, Any] | None = None
+    tool_started: str | None = None
+    tool_finished: str | None = None
+    resolved: bool = False
+    escalated: bool = False
+
+
+class DialogEngine(Protocol):
+    """Pluggable conversational/booking engine boundary."""
+
+    def stream_reply(
+        self,
+        *,
+        call_id: str,
+        user_text: str,
+        history: list[dict[str, str]],
+    ) -> AsyncIterator[DialogTurnEvent]:
+        """Yield tokens, tool lifecycle signals, and slot state updates."""
+        ...
 
 
 class STTProvider(Protocol):

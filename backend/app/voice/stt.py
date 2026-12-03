@@ -34,17 +34,24 @@ class MockSTTProvider:
 
 
 class DeepgramSTTProvider:
-    """Deepgram REST/streaming-ready STT adapter using httpx."""
+    """Deepgram REST/streaming-ready STT adapter using httpx with Hinglish/en-IN support."""
 
-    def __init__(self, api_key: str, model: str = "nova-2") -> None:
+    def __init__(
+        self,
+        api_key: str,
+        *,
+        model: str = "nova-2",
+        default_language: str = "en-IN",
+    ) -> None:
         self._api_key = api_key
         self._model = model
+        self._default_language = default_language
 
     async def transcribe_stream(
         self,
         audio_chunks: AsyncIterator[bytes],
         *,
-        language: str = "en-IN",
+        language: str | None = None,
     ) -> AsyncIterator[TranscriptEvent]:
         buffer = bytearray()
         async for chunk in audio_chunks:
@@ -53,7 +60,12 @@ class DeepgramSTTProvider:
             return
 
         url = "https://api.deepgram.com/v1/listen"
-        params = {"model": self._model, "language": language, "smart_format": "true"}
+        params = {
+            "model": self._model,
+            "language": language or self._default_language,
+            "smart_format": "true",
+            "filler_words": "false",
+        }
         headers = {
             "Authorization": f"Token {self._api_key}",
             "Content-Type": "audio/webm",
@@ -83,7 +95,15 @@ def _is_configured(key: str) -> bool:
 def create_stt_provider(settings: Settings) -> STTProvider:
     """Select live STT provider when configured, otherwise return MockSTTProvider."""
     if _is_configured(settings.stt_api_key):
-        logger.info("Using DeepgramSTTProvider")
-        return DeepgramSTTProvider(api_key=settings.stt_api_key)
+        logger.info(
+            "Using DeepgramSTTProvider (model=%s, language=%s)",
+            settings.stt_model,
+            settings.stt_language,
+        )
+        return DeepgramSTTProvider(
+            api_key=settings.stt_api_key,
+            model=settings.stt_model,
+            default_language=settings.stt_language,
+        )
     logger.info("STT_API_KEY not configured; using MockSTTProvider")
     return MockSTTProvider()

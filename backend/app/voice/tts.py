@@ -1,4 +1,4 @@
-"""Text-to-Speech (TTS) provider implementations."""
+"""Streaming Text-to-Speech (TTS) provider implementations."""
 
 import io
 import logging
@@ -15,7 +15,7 @@ from app.voice.interfaces import TTSProvider
 logger = logging.getLogger(__name__)
 
 
-def _build_wav_tone(duration_s: float = 0.25, freq_hz: float = 440.0, rate: int = 16000) -> bytes:
+def _build_wav_tone(duration_s: float = 0.15, freq_hz: float = 440.0, rate: int = 16000) -> bytes:
     """Generate a valid minimal 16kHz mono PCM16 WAV buffer for offline playback."""
     num_samples = int(duration_s * rate)
     buf = io.BytesIO()
@@ -32,20 +32,16 @@ def _build_wav_tone(duration_s: float = 0.25, freq_hz: float = 440.0, rate: int 
 
 
 class MockTTSProvider:
-    """Deterministic local TTS adapter emitting a playable WAV buffer."""
+    """Deterministic local TTS adapter emitting a playable WAV buffer per chunk."""
 
     async def synthesize_stream(self, text_chunks: AsyncIterator[str]) -> AsyncIterator[bytes]:
-        collected: list[str] = []
         async for chunk in text_chunks:
-            collected.append(chunk)
-        full_text = "".join(collected).strip()
-        if not full_text:
-            return
-        yield _build_wav_tone(duration_s=0.2, freq_hz=523.25)
+            if chunk.strip():
+                yield _build_wav_tone(duration_s=0.12, freq_hz=523.25)
 
 
 class OpenAITTSProvider:
-    """Streaming TTS adapter using OpenAI-compatible /v1/audio/speech endpoint."""
+    """Sentence-chunked streaming TTS adapter using OpenAI-compatible /v1/audio/speech."""
 
     def __init__(
         self,
@@ -61,51 +57,41 @@ class OpenAITTSProvider:
         self._voice = voice
 
     async def synthesize_stream(self, text_chunks: AsyncIterator[str]) -> AsyncIterator[bytes]:
-        collected: list[str] = []
-        async for chunk in text_chunks:
-            collected.append(chunk)
-        text = "".join(collected).strip()
-        if not text:
-            return
-
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
         }
-        payload = {
-            "model": self._model,
-            "voice": self._voice,
-            "input": text,
-            "response_format": "mp3",
-        }
         async with httpx.AsyncClient(timeout=20.0) as client:
-            async with client.stream(
-                "POST",
-                f"{self._base_url}/audio/speech",
-                headers=headers,
-                json=payload,
-            ) as resp:
-                resp.raise_for_status()
-                async for audio_chunk in resp.aiter_bytes(chunk_size=4096):
-                    if audio_chunk:
-                        yield audio_chunk
+            async for chunk in text_chunks:
+                text = chunk.strip()
+                if not text:
+                    continue
+                payload = {
+                    "model": self._model,
+                    "voice": self._voice,
+                    "input": text,
+                    "response_format": "mp3",
+                }
+                async with client.stream(
+                    "POST",
+                    f"{self._base_url}/audio/speech",
+                    headers=headers,
+                    json=payload,
+                ) as resp:
+                    resp.raise_for_status()
+                    async for audio_chunk in resp.aiter_bytes(chunk_size=4096):
+                        if audio_chunk:
+                            yield audio_chunk
 
 
 class DeepgramTTSProvider:
-    """Streaming TTS adapter using Deepgram Aura /v1/speak endpoint."""
+    """Sentence-chunked streaming TTS adapter using Deepgram Aura /v1/speak."""
 
     def __init__(self, api_key: str, *, model: str = "aura-asteria-en") -> None:
         self._api_key = api_key
         self._model = model
 
     async def synthesize_stream(self, text_chunks: AsyncIterator[str]) -> AsyncIterator[bytes]:
-        collected: list[str] = []
-        async for chunk in text_chunks:
-            collected.append(chunk)
-        text = "".join(collected).strip()
-        if not text:
-            return
-
         url = "https://api.deepgram.com/v1/speak"
         params = {"model": self._model}
         headers = {
@@ -113,17 +99,21 @@ class DeepgramTTSProvider:
             "Content-Type": "application/json",
         }
         async with httpx.AsyncClient(timeout=20.0) as client:
-            async with client.stream(
-                "POST",
-                url,
-                params=params,
-                headers=headers,
-                json={"text": text},
-            ) as resp:
-                resp.raise_for_status()
-                async for audio_chunk in resp.aiter_bytes(chunk_size=4096):
-                    if audio_chunk:
-                        yield audio_chunk
+            async for chunk in text_chunks:
+                text = chunk.strip()
+                if not text:
+                    continue
+                async with client.stream(
+                    "POST",
+                    url,
+                    params=params,
+                    headers=headers,
+                    json={"text": text},
+                ) as resp:
+                    resp.raise_for_status()
+                    async for audio_chunk in resp.aiter_bytes(chunk_size=4096):
+                        if audio_chunk:
+                            yield audio_chunk
 
 
 def _is_configured(key: str) -> bool:

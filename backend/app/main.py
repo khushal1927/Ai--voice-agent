@@ -10,7 +10,9 @@ from app.core.config import get_settings
 from app.core.logging import configure_logging
 
 logger = logging.getLogger(__name__)
-MIC_TEST_PAGE = Path(__file__).resolve().parents[2] / "frontend" / "mic-test.html"
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+DASHBOARD_PAGE = FRONTEND_DIR / "index.html"
+MIC_TEST_PAGE = FRONTEND_DIR / "mic-test.html"
 
 
 def create_app() -> FastAPI:
@@ -24,6 +26,13 @@ def create_app() -> FastAPI:
     )
     application.include_router(health_router)
     application.include_router(ws_voice_router)
+
+    @application.get("/", include_in_schema=False, response_model=None)
+    def dashboard_page() -> Response:
+        """Serve the demo Call UI and Latency/Cost dashboard."""
+        if DASHBOARD_PAGE.exists():
+            return FileResponse(DASHBOARD_PAGE)
+        return JSONResponse({"error": "index.html not found"}, status_code=404)
 
     @application.get("/mic-test", include_in_schema=False, response_model=None)
     def mic_test_page() -> Response:

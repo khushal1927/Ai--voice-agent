@@ -44,13 +44,29 @@ def test_ws_voice_audio_turn_end_to_end(mock_voice_settings: None) -> None:
         assert ws.receive_json() == {"type": "state", "state": "thinking"}
         assert ws.receive_json() == {"type": "state", "state": "speaking"}
 
-        audio_bytes = ws.receive_bytes()
-        assert audio_bytes.startswith(b"RIFF")
+        audio_frames: list[bytes] = []
+        reply = None
+        while True:
+            msg = ws.receive()
+            if "bytes" in msg and msg["bytes"] is not None:
+                audio_frames.append(msg["bytes"])
+            elif "text" in msg and msg["text"] is not None:
+                import json
 
-        reply = ws.receive_json()
-        assert reply["type"] == "assistant_text"
+                data = json.loads(msg["text"])
+                if data["type"] == "assistant_text":
+                    reply = data
+                    break
+
+        assert len(audio_frames) >= 1
+        assert all(frame.startswith(b"RIFF") for frame in audio_frames)
+        assert reply is not None
         assert "appointment" in reply["text"].lower()
         assert reply["latency_ms"] >= 0
+
+        metrics = ws.receive_json()
+        assert metrics["type"] == "metrics"
+        assert metrics["turn_cost_usd"] >= 0
 
         assert ws.receive_json()["type"] == "audio_end"
         assert ws.receive_json() == {"type": "state", "state": "listening"}
@@ -69,6 +85,7 @@ def test_ws_voice_multi_turn_text_input(mock_voice_settings: None) -> None:
         assert ws.receive_bytes().startswith(b"RIFF")
         reply = ws.receive_json()
         assert "9 am to 6 pm" in reply["text"].lower()
+        assert ws.receive_json()["type"] == "metrics"
         assert ws.receive_json()["type"] == "audio_end"
         assert ws.receive_json() == {"type": "state", "state": "listening"}
 

@@ -17,12 +17,12 @@ Build a minimal, reliable, demo-focused web UI showing the live voice call, real
   - Mobile viewport polish and advanced table filters
 
 ## Task Checklist
-- [ ] Scaffold minimal React + Vite + TypeScript app in `frontend/` with a single clean 2-column demo layout.
-- [ ] Build WebSocket audio client (`AudioWorklet` / `MediaRecorder`) with mic toggle, playback queue, and instant audio flush on barge-in (Khushal).
-- [ ] Build Call Screen + Live Transcript panel showing real-time user/assistant turns and active slot state (Khushal).
-- [ ] Implement backend REST endpoints `GET /api/appointments` and `GET /api/metrics/summary` (Manthan).
-- [ ] Build Bookings List panel showing confirmed, rescheduled, and cancelled appointments with auto-refresh (Manthan / Khushal).
-- [ ] Build Latency & Cost panel displaying per-turn `e2e_first_audio_ms`, **P95 turn latency**, and **Cost per Successfully Resolved Call** (Khushal).
+- [x] Scaffold minimal Call UI & Dashboard in `frontend/index.html` with a clean 2-column demo layout.
+- [x] Build WebSocket audio client with mic toggle, streaming playback queue, and instant audio flush on barge-in (Khushal).
+- [x] Build Call Screen + Live Transcript panel showing real-time user/assistant turns and active slot state (Khushal).
+- [ ] Implement backend REST endpoints `GET /api/appointments` and `GET /api/metrics/summary` (Manthan — `/api/metrics/summary` ready; `/api/appointments` pending Manthan).
+- [x] Build Bookings List panel showing confirmed, rescheduled, and cancelled appointments with auto-refresh (UI wired to `/api/appointments`).
+- [x] Build Latency & Cost panel displaying per-turn `e2e_first_audio_ms`, **P95 turn latency**, and **Cost per Successfully Resolved Call** (Khushal).
 - [ ] *(Nice-to-have)* Add Admin Past Calls view (`GET /api/calls`) inspecting past transcripts and handoff summaries.
 - [ ] *(Nice-to-have)* Refine mobile responsiveness and visual polish after Must phases pass.
 

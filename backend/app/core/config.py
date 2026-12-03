@@ -25,9 +25,18 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     tts_api_key: str = ""
 
+    stt_provider: Literal["auto", "deepgram"] = "auto"
+    stt_model: str = "nova-2"
+    stt_language: str = "en-IN"
+
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-4o-mini"
     tts_provider: Literal["auto", "openai", "deepgram"] = "auto"
+
+    stt_cost_per_second_usd: float = 0.000072
+    llm_input_cost_per_1k_usd: float = 0.00015
+    llm_output_cost_per_1k_usd: float = 0.0006
+    tts_cost_per_1k_chars_usd: float = 0.015
 
     def missing_voice_keys(self) -> list[str]:
         """Return names of missing or placeholder API keys required for live voice turns."""
