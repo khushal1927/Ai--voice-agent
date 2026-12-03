@@ -4,17 +4,17 @@
 **Branch**: `manthan/phase-2-booking-brain`
 
 ## Goal
-Add deterministic appointment intelligence backed by a relational database, strict identity verification, **verify-before-confirm** execution, commit-time slot re-checking, and an **MCP server** exposing all booking, FAQ, and handoff tools.
+Add deterministic appointment intelligence backed by **MongoDB Atlas**, strict identity verification, **verify-before-confirm** execution, commit-time slot re-checking, and an **MCP server** exposing all booking, FAQ, and handoff tools.
 
 ## Deliverables
-- SQLAlchemy/SQLModel schema (`services`, `slots`, `appointments`, `customers`) and seed loader (`data/`, `scripts/seed_db.py`)
+- MongoDB Atlas collections & indexes (`services`, `slots`, `appointments`, `customers`) and seed loader (`data/`, `scripts/seed_db.py`)
 - MCP server (`backend/app/tools/mcp_server.py`) exposing `check_slots`, `book`, `reschedule`, `cancel`, `faq_lookup`, and `handoff`
 - Agent tool-calling client wired to invoke tools through the MCP server
 - Explicit dialog state `{service, date, time, name, phone, verified, status}` with identity verification and mandatory pre-booking confirmation
 - Integration tests covering identity verification, refusal of other customers' data, commit-time slot re-check, idempotency, reschedule, and cancel
 
 ## Task Checklist
-- [ ] Design DB tables (`services`, `slots`, `customers`, `appointments`) with unique active-slot constraint and `idempotency_key` on `appointments`.
+- [ ] Design MongoDB collections (`services`, `slots`, `customers`, `appointments`) with unique active-slot index and unique `idempotency_key` index on `appointments`.
 - [ ] Create seed data (`data/seed_services.json`, `scripts/seed_db.py`) for services, business hours, and 14 days of bookable slots.
 - [ ] Implement deterministic backend tool functions (`check_slots`, `book`, `reschedule`, `cancel`, `faq_lookup`, `handoff`) with mock sandbox adapters for calendar/CRM/messaging.
 - [ ] Expose `check_slots`, `book`, `reschedule`, `cancel`, `faq_lookup`, and `handoff` as MCP tools via an MCP server, and route agent tool calls through MCP.

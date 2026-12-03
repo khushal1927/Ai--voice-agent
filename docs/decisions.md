@@ -118,3 +118,13 @@ class TTSProvider(Protocol):
 ```
 - **Alternatives Considered**: Coupling directly to a single vendor SDK inside WebSocket handlers.
 - **Consequences**: Any STT/LLM/TTS vendor (or deterministic mock for CI) can be swapped via `.env` with zero changes to the Voice Gateway or Dialog Manager.
+
+## ADR-0009: MongoDB Atlas as the primary database
+- **Status**: Accepted *(supersedes the SQLite default in ADR-0003)*
+- **Date**: 2026-12-03
+- **Context**: Two teammates (**Khushal** and **Manthan**) are developing in parallel, and a local SQLite file cannot be shared cleanly across machines or live demo deployments.
+- **Decision**: Use **MongoDB Atlas** (via async `motor` / `pymongo`) as the primary database, storing `services`, `slots`, `customers`, `appointments`, and `calls` collections.
+- **Alternatives Considered**: Local SQLite (`sqlite+aiosqlite`) or self-hosted PostgreSQL.
+- **Consequences**:
+  - Shared cloud state between Khushal and Manthan with zero local `.db` sync issues.
+  - To preserve `false_confirmations = 0` and idempotency without SQL tables, we enforce **unique indexes** (e.g., partial unique index on `slot_id` for active bookings + unique `idempotency_key`) and **atomic `find_one_and_update`** (or Atlas multi-document transactions) for commit-time slot locking.

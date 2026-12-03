@@ -12,7 +12,7 @@ flowchart LR
     Agent["Dialog Manager & Streaming LLM (Slot State + Verify-Before-Confirm)"]
     ID["Identity Verification (Name + Phone / Booking ID)"]
     MCP["MCP Tool Server (check_slots, book, reschedule, cancel, faq_lookup, handoff)"]
-    DB["Relational DB & Mock Sandbox APIs"]
+    DB["MongoDB Atlas (services, slots, appointments, customers)"]
     KB["FAQ Knowledge Base (data/)"]
     Handoff["Human Handoff Module (Context Summary + Fallback)"]
     TTS["Streaming TTS (Sentence-Chunked Audio)"]

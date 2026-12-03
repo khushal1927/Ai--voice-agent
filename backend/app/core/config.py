@@ -18,7 +18,8 @@ class Settings(BaseSettings):
     env: Literal["development", "staging", "production"] = "development"
     log_level: str = "INFO"
 
-    database_url: str = "sqlite+aiosqlite:///./voice_agent.db"
+    database_url: str = "mongodb://localhost:27017"
+    mongodb_db_name: str = "voice_agent"
 
     stt_api_key: str = ""
     llm_api_key: str = ""
