@@ -4,29 +4,28 @@
 **Branch**: `manthan/phase-4-guardrails`
 
 ## Goal
-Harden the agent against LLM hallucinations, noisy audio, provider timeouts, and out-of-scope requests, backed by a curated FAQ knowledge base and an automated 15–20 dialogue test suite.
+Harden the agent against hallucinations, API timeouts, and out-of-scope queries, and verify all **10 standard scenarios** automatically with quantitative pass/fail metrics.
 
 ## Deliverables
-- Strict backend validators for dates, times, phone numbers, service names, and slot availability
-- Multi-tier fallback chain (low STT confidence, LLM timeout/error, tool failure, human handoff escalation)
-- Grounded FAQ knowledge base (`data/faq.md` or `data/faq.json`) and `faq_lookup` tool
-- Prompt & runtime scope guardrails keeping the assistant strictly within booking and business FAQs
-- Automated dialogue evaluation harness (`scripts/run_evals.py`) covering 15–20 scripted scenarios
+- Grounded FAQ knowledge base (`data/faq.json`) with strict **"I don't know"** + human-offer fallback (Scenarios 1 & 2)
+- API-timeout recovery (honest failure message, single retry, offer handoff — Scenario 9)
+- Human handoff module producing a concise call context summary + unavailable-agent fallback (Scenario 8)
+- Simulated-caller automated test suite (`backend/tests/scenarios/`) covering Scenarios 1–10 and a metric summary runner (`scripts/run_evals.py`)
 
 ## Task Checklist
-- [ ] Implement deterministic backend input validation in `backend/app/tools/validators.py` (parse/verify ISO dates, business hours, phone format, and live DB slot availability—never trust LLM arguments blindly).
-- [ ] Add low-confidence STT handling: when confidence falls below threshold or transcript is empty/garbled, ask a targeted clarification ("Sorry, I didn't catch the day—did you say Tuesday or Thursday?").
-- [ ] Implement timeout & retry policy for LLM and TTS calls (e.g., LLM timeout fallback to lighter/faster prompt or graceful apology) plus circuit-breaker logging.
-- [ ] Handle tool execution failures gracefully by returning structured error codes to the dialog manager and escalating to human handoff after 2 consecutive unrecoverable failures.
-- [ ] Create FAQ knowledge base in `data/faq.json` (hours, location, pricing, prep instructions, cancellation policy) and wire `faq_lookup` tool with grounded citations.
-- [ ] Add scope guardrails in system prompt + post-check so off-topic queries (medical diagnosis, coding help, general trivia) politely redirect to booking/FAQ or human staff.
-- [ ] Author 15–20 scripted test dialogues in `backend/tests/dialogues/` covering happy-path booking, reschedule, cancel, slot conflicts, noisy/low-confidence STT, mid-turn corrections, interruptions, and off-topic attempts.
-- [ ] Build `scripts/run_evals.py` (and pytest integration) to run all scripted dialogues automatically and report pass rate, tool accuracy, and guardrail violations in CI.
+- [ ] Implement deterministic backend validators (`backend/app/tools/validators.py`) for dates, business hours, phone format, and live DB availability.
+- [ ] Build `data/faq.json` and grounded `faq_lookup` MCP tool; enforce **"I don't know"** + human handoff offer when a question is outside the KB (Scenarios 1 & 2).
+- [ ] Implement **API-timeout recovery**: catch tool/provider timeouts, never claim success, retry once automatically, and offer human handoff if the retry fails (Scenario 9).
+- [ ] Implement **human handoff** (`handoff` MCP tool) generating a concise call summary (`intent`, `slots`, `reason`) and a graceful fallback message + callback/ticket note if no human is available (Scenario 8).
+- [ ] Add low-confidence STT clarification prompts and strict scope/security guardrails (refuse other customers' data — Scenario 10).
+- [ ] Implement automated simulated-caller tests in `backend/tests/scenarios/`—one test per scenario for `scenario_01` through `scenario_10`.
+- [ ] Build `scripts/run_evals.py` runner outputting per-scenario pass/fail plus aggregate **task completion rate** (`>=85%`), **false confirmations** (`=0`), **hallucination rate** (`<=2%`), and **handoff success** (`>=98%`).
+- [ ] Wire the scenario suite into CI (`pytest`) with deterministic mocks for fast checks and a live-eval flag for pre-demo verification.
 
 ## Exit Criteria
-- 100% of invalid dates, past slots, and double-booking attempts are rejected by backend validators regardless of LLM output.
-- All 15–20 scripted test dialogues run deterministically in CI with >=95% scenario pass rate and zero unguarded DB mutations.
+- All 10 standard scenarios pass in the automated runner.
+- Aggregate metrics meet brief targets: task completion `>=85%`, false booking confirmations `=0`, unsupported hallucinations `<=2%`, transfer success `>=98%`.
 
 ## Risks / Notes
-- Evaluating voice agents with live LLM calls can be flaky or slow in CI; mock deterministic LLM responses for fast unit CI while running a live-LLM eval script before milestones.
-- Never allow the LLM to answer pricing or policy questions from pretraining memory—always ground via `faq_lookup`.
+- Never let the LLM answer business hours, pricing, or policies from pretraining memory—require `faq_lookup`.
+- Ensure simulated-caller tests assert both spoken/text response *and* actual DB/tool state (no false confirmations).

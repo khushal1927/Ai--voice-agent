@@ -1,34 +1,34 @@
-# Phase 2: Booking Brain & Persistence
+# Phase 2: Booking Brain, MCP Tools & Persistence
 
 **Owner**: Manthan *(runs in parallel with Khushal's Phase 1)*  
 **Branch**: `manthan/phase-2-booking-brain`
 
 ## Goal
-Add deterministic appointment intelligence backed by a relational database, strict slot-filling state, tool calling with JSON schemas, explicit user confirmation, and idempotent booking/reschedule/cancel operations.
+Add deterministic appointment intelligence backed by a relational database, strict identity verification, **verify-before-confirm** execution, commit-time slot re-checking, and an **MCP server** exposing all booking, FAQ, and handoff tools.
 
 ## Deliverables
-- SQLAlchemy/SQLModel schema (`services`, `slots`, `appointments`, `customers`) and migrations in `backend/app/db/`
-- Seed dataset in `data/` and loader script in `scripts/seed_db.py`
-- LLM tool definitions and execution layer (`check_slots`, `book_appointment`, `reschedule_appointment`, `cancel_appointment`, `faq_lookup`)
-- Explicit dialog state tracker `{service, date, time, name, phone, status}` with mandatory confirmation gate
-- Unit and integration tests covering booking, double-booking prevention, reschedule, and cancel flows
+- SQLAlchemy/SQLModel schema (`services`, `slots`, `appointments`, `customers`) and seed loader (`data/`, `scripts/seed_db.py`)
+- MCP server (`backend/app/tools/mcp_server.py`) exposing `check_slots`, `book`, `reschedule`, `cancel`, `faq_lookup`, and `handoff`
+- Agent tool-calling client wired to invoke tools through the MCP server
+- Explicit dialog state `{service, date, time, name, phone, verified, status}` with identity verification and mandatory pre-booking confirmation
+- Integration tests covering identity verification, refusal of other customers' data, commit-time slot re-check, idempotency, reschedule, and cancel
 
 ## Task Checklist
-- [ ] Design database tables (`services`, `slots`, `customers`, `appointments`) with unique constraint on active slot booking and idempotency key on `appointments`.
-- [ ] Create seed data (`data/seed_services.json`, `scripts/seed_db.py`) populating realistic services, durations, and 14 days of bookable time slots.
-- [ ] Implement backend tool functions in `backend/app/tools/` (`check_slots`, `book`, `reschedule`, `cancel`) using atomic DB transactions.
-- [ ] Define strict JSON schemas for all tools and register them with the LLM tool-calling interface.
-- [ ] Implement slot-filling session state `{service, date, time, name, phone, status}` in `backend/app/agent/state.py` (`status`: `collecting | confirming | booked | cancelled`).
-- [ ] Enforce a pre-booking confirmation step in the dialog manager: summarize `{service, date, time, name, phone}` and require affirmative user consent before calling `book`.
-- [ ] Implement idempotent booking via client/turn idempotency key + DB unique slot constraint so retried tool calls never create duplicate appointments.
-- [ ] Implement reschedule (atomic release of old slot + lock of new slot) and cancel flows with customer lookup by phone/booking reference.
-- [ ] Write integration tests in `backend/tests/test_booking_tools.py` for concurrent double-book attempts, idempotent retries, reschedules, and cancellations.
+- [ ] Design DB tables (`services`, `slots`, `customers`, `appointments`) with unique active-slot constraint and `idempotency_key` on `appointments`.
+- [ ] Create seed data (`data/seed_services.json`, `scripts/seed_db.py`) for services, business hours, and 14 days of bookable slots.
+- [ ] Implement deterministic backend tool functions (`check_slots`, `book`, `reschedule`, `cancel`, `faq_lookup`, `handoff`) with mock sandbox adapters for calendar/CRM/messaging.
+- [ ] Expose `check_slots`, `book`, `reschedule`, `cancel`, `faq_lookup`, and `handoff` as MCP tools via an MCP server, and route agent tool calls through MCP.
+- [ ] Implement **identity verification** (`name + phone` or `booking_id`) before reading or modifying any existing appointment, with explicit refusal when a caller requests another customer's data (Scenario 10).
+- [ ] Enforce **verify-before-confirm**: the agent may only tell the caller an action succeeded after the MCP/backend tool returns `status="ok"`.
+- [ ] Add **commit-time slot re-check** inside `book` and `reschedule` transactions so if a slot became unavailable mid-conversation, the agent recovers and offers alternatives (Scenario 4).
+- [ ] Implement slot-filling state `{service, date, time, name, phone, verified, status}` and require verbal summary confirmation before calling `book`.
+- [ ] Write integration tests in `backend/tests/test_booking_tools.py` for double-booking prevention, commit-time slot conflict, idempotent retries, identity refusal, reschedule, and cancel.
 
 ## Exit Criteria
-- Voice or text sessions can check availability, collect all 5 slots, confirm verbally, and persist an appointment in the DB.
-- Rescheduling and cancelling update slot availability atomically.
-- Duplicate tool calls or concurrent bookings for the same slot fail safely without double-booking.
+- All 3 workflows (book, reschedule, cancel) execute through MCP tools against real DB persistence with `0` false booking confirmations.
+- Unverified callers cannot read or modify another customer's appointment.
+- Concurrent or stale slot bookings fail atomically at commit time and return structured alternatives.
 
 ## Risks / Notes
-- LLMs frequently hallucinate dates ("next Tuesday") or assume a slot is free without calling `check_slots`; resolve relative dates deterministically in backend code and validate slot status in DB transactions.
-- Require explicit confirmation before mutating DB state—never auto-book on partial intent.
+- Never trust LLM date strings or availability assumptions—resolve dates and re-verify slot availability inside the DB transaction.
+- Keep MCP tool schemas concise so the LLM selects tools accurately within the turn latency budget.

@@ -1,43 +1,32 @@
-# Phase 6: Standout Features (Pick 1–2)
+# Phase 6: Hinglish & Noise Handling (Mandatory Scenario 7)
 
-**Owners**: Khushal & Manthan (split 1 feature each if two are selected)  
-**Branches**: `khushal/phase-6-*`, `manthan/phase-6-*`
+**Owners**: Khushal (STT language config & audio/noise testing) & Manthan (Code-mixed Hinglish prompt & text samples)  
+**Branches**: `khushal/phase-6-hinglish-stt`, `manthan/phase-6-hinglish-prompt`
 
 ## Goal
-Evaluate high-impact optional modules against hackathon time, latency, cost, and reliability tradeoffs, then implement **at most 1–2** selected features cleanly without destabilizing the core loop.
+Support natural **English + Hindi/Hinglish** code-mixed speech and noisy caller environments (Scenario 7) using configurable STT settings, Hinglish-aware prompts, and mock sandbox external APIs.
 
 ## Deliverables
-- Completed tradeoff assessment and final feature selection (1–2 modules)
-- Clean, isolated implementation of the selected module(s) behind feature flags in `.env`
-- Updated tests and UI surface for the added capability
-
-## Candidate Modules & Tradeoff Decision Table
-
-| Option | User / Judge Impact | Effort | Latency & Reliability Risk | External Dependencies / Cost | Recommendation |
-|---|---|---|---|---|---|
-| **1. Multilingual (English + Hindi / Hinglish)** | Very high for Indian / global users; showcases natural code-switching | Medium | Medium — STT/TTS language switching adds slight delay if auto-detect is slow | Multilingual STT/TTS models (Deepgram Nova / Sarvam / ElevenLabs) | **Top Pick** if demo targets Hinglish speakers |
-| **2. Google Calendar Sync** | High tangible proof ("look, it's on a real calendar") | Medium | Low — async post-booking webhook/API call; DB remains source of truth | Google OAuth/Service Account + Calendar API | **Top Pick** for reliable visual wow-factor |
-| **3. SMS / Email Confirmation** | High practical realism; easy to verify live on phone | Low–Medium | Low — async fire-and-forget notification after DB commit | Twilio SMS or Resend/SMTP; small per-msg cost | **Strong Runner-up** (email via SMTP/Resend is fastest) |
-| **4. Twilio Phone Number (PSTN)** | High realism (call a real phone number) | High | High — 8kHz mulaw transcoding, Twilio Media Streams, webhook tunneling | Twilio account, phone number purchase, ngrok/public HTTPS | Defer unless live PSTN call is required |
-| **5. Sentiment-Based Escalation** | Moderate; useful for enterprise narrative | Low–Medium | Low — lightweight classifier or LLM tag per turn | Minimal cost; risk of false-positive handoffs | Nice-to-have; weaker standalone wow factor |
-
-**Recommended Hackathon Selection (Pick 1–2):**
-1. **Google Calendar Sync** (or **Email/SMS Confirmation**) — zero impact on voice turn latency because it runs asynchronously after booking confirmation, and creates instant visual proof during a live demo.
-2. **Multilingual (English + Hindi/Hinglish)** — high differentiation if your STT/TTS provider supports seamless code-switching within the `<800ms` latency budget.
+- STT language/noise configuration (`en-IN` / multilingual code-switching + noise suppression)
+- Hinglish-capable dialog prompt and response normalization (clean spoken replies)
+- Hinglish & noisy-input test samples integrated into Scenario 7
+- Mock sandbox APIs for calendar, CRM, and messaging (no brittle external integrations)
 
 ## Task Checklist
-- [ ] Review remaining hackathon timeline and lock the 1–2 selected features from the decision table; record choice in `docs/decisions.md`.
-- [ ] Add feature flags in `backend/app/core/config.py` and `.env.example` so standout modules degrade cleanly if disabled.
-- [ ] Implement **Selected Feature A** behind a clean service interface (e.g., async post-booking Calendar sync or confirmation dispatcher) so core booking never blocks on third-party APIs.
-- [ ] Implement **Selected Feature B** (if capacity allows, e.g., English/Hinglish language support or sentiment escalation tagger) with per-turn telemetry tracking.
-- [ ] Surface the new feature visibly in the Frontend Dashboard (e.g., Calendar/SMS status badge or detected language pill).
-- [ ] Benchmark latency after integration to verify P50 first-audio stays `<800ms`.
-- [ ] Add unit/mocked tests covering external API failure (confirming booking still succeeds if Calendar/SMS fails).
+- [ ] Configure STT adapter for English + Hindi/Hinglish code-switching (e.g., `en-IN` / multilingual mode) and document provider flag in `.env.example` (Khushal).
+- [ ] Update LLM system prompt and slot-extraction guidance to understand code-mixed Hinglish phrases (e.g., *"Kal subah 11 baje dental cleaning book kar do"*) and reply clearly (Manthan).
+- [ ] Add Hinglish and simulated-noise test samples (`data/hinglish_samples.json` or `backend/tests/scenarios/scenario_07.md`) and verify Scenario 7 passes in `run_evals.py` (Manthan).
+- [ ] Verify mock sandbox adapters for calendar, CRM, and messaging log clean confirmation payloads without blocking the voice turn (Manthan).
+- [ ] Benchmark P95 turn latency with Hinglish STT mode enabled to confirm `<= 2.0s` (Khushal).
 
 ## Exit Criteria
-- Selected 1–2 features work end-to-end in live demo conditions and can be toggled off via env flags without breaking core booking.
-- Core booking flow latency and test suite pass rate remain unaffected.
+- Scenario 7 (background noise / mixed Hinglish) passes in automated evaluation and works live on mic input without breaking English turns.
+
+## Skipped / Future Work (Out of Scope Before Deadline)
+- **Twilio PSTN phone number**: Deferred (8kHz mulaw transcoding and webhook tunneling risk deadline stability).
+- **Real Google Calendar OAuth sync**: Deferred; use **mock sandbox calendar API** instead.
+- **Real SMS / Email notifications**: Deferred; use **mock sandbox messaging API** instead.
+- **Sentiment-based escalation**: Deferred; explicit user handoff + 2-failure/timeout escalation covers demo needs.
 
 ## Risks / Notes
-- Never add features that introduce synchronous network hops into the critical audio path (`STT → LLM → TTS`).
-- Scope creep kills hackathon demos—if a module isn't stable 12 hours before submission, disable its flag and stick to rock-solid core execution.
+- Avoid auto-language-detection modes that add >300ms per turn; prefer a single multilingual/Hinglish-capable STT model.

@@ -1,32 +1,34 @@
-# Phase 5: Frontend Call UI & Operations Dashboard
+# Phase 5: Minimal Demo-Focused Dashboard
 
-**Owners**: Khushal (Call Screen, WebSocket Audio Client, Live Transcript, Latency/Cost UI) & Manthan (Backend `/api/*` Dashboard Endpoints, Bookings Panel, Admin Call History)  
+**Owners**: Khushal (Call Screen, WebSocket Audio Client, Live Transcript, Latency/Cost UI) & Manthan (Backend `/api/*` Endpoints & Bookings List)  
 **Branches**: `khushal/phase-5-call-ui`, `manthan/phase-5-dashboard-api`
 
 ## Goal
-Build a clean, responsive, mobile-friendly web UI featuring a live voice call screen with mic controls and real-time transcript, alongside operational panels for bookings, latency/cost telemetry, and call history.
+Build a minimal, reliable, demo-focused web UI showing the live voice call, real-time transcript, live bookings list, and latency/cost metrics—cutting non-essential admin polish to protect the deadline.
 
 ## Deliverables
-- Responsive frontend application in `frontend/` (call screen + admin dashboard)
-- Live WebSocket audio client with push-to-talk / hands-free mic button, waveform/state indicator, and streaming transcript
-- Real-time Bookings panel displaying confirmed, rescheduled, and cancelled appointments
-- Latency & Cost-per-Call panel visualizing STT, LLM TTFT, TTS TTFB, E2E first-audio ms, and estimated call cost
-- Admin call history view inspecting past transcripts, tool calls, slot state, and fallback events
+- **Must-have for demo**:
+  - Call screen with mic toggle and agent state indicator (`Listening`, `Thinking`, `Speaking`)
+  - Live streaming transcript (with caller/agent turns and handoff/error notices)
+  - Live bookings list (`GET /api/appointments`) reflecting bookings, reschedules, and cancellations
+  - Latency & cost panel (`GET /api/metrics/summary`) showing P95 latency, `<800ms` first-audio target, and **Cost per Successfully Resolved Call**
+- **Nice-to-have (only if time permits)**:
+  - Historical past-calls admin view (`GET /api/calls`, `GET /api/calls/{id}`) with full tool-call trace
+  - Mobile viewport polish and advanced table filters
 
 ## Task Checklist
-- [ ] Scaffold frontend app in `frontend/` (React + Vite + TypeScript + Tailwind or clean lightweight CSS) with mobile-first responsive layout.
-- [ ] Build WebSocket audio client (`AudioWorklet` / `MediaRecorder`) handling mic permission, PCM/Opus streaming, playback queue, and instant audio-buffer flush on barge-in.
-- [ ] Build Call Screen UI: prominent mic toggle button, connection/agent state badge (`Listening`, `Thinking`, `Speaking`), and auto-scrolling live user/assistant transcript with slot-fill progress pills.
-- [ ] Add backend REST endpoints (`GET /api/appointments`, `GET /api/calls`, `GET /api/calls/{id}`, `GET /api/metrics/summary`) for dashboard data.
-- [ ] Build Bookings Panel showing live appointments table/cards with status badges (`booked`, `rescheduled`, `cancelled`) and manual refresh/WebSocket updates.
-- [ ] Build Latency & Cost Panel showing per-turn breakdown (`STT`, `LLM`, `TTS`, `<800ms` target indicator) and cumulative cost-per-call in USD.
-- [ ] Build Admin Past Calls View allowing selection of any historical call to inspect full transcript, tool invocations, latency trace, and failure/fallback flags.
-- [ ] Test layout and mic interaction on desktop and mobile viewport sizes; fix audio permission and Safari/Chrome edge cases.
+- [ ] Scaffold minimal React + Vite + TypeScript app in `frontend/` with a single clean 2-column demo layout.
+- [ ] Build WebSocket audio client (`AudioWorklet` / `MediaRecorder`) with mic toggle, playback queue, and instant audio flush on barge-in (Khushal).
+- [ ] Build Call Screen + Live Transcript panel showing real-time user/assistant turns and active slot state (Khushal).
+- [ ] Implement backend REST endpoints `GET /api/appointments` and `GET /api/metrics/summary` (Manthan).
+- [ ] Build Bookings List panel showing confirmed, rescheduled, and cancelled appointments with auto-refresh (Manthan / Khushal).
+- [ ] Build Latency & Cost panel displaying per-turn `e2e_first_audio_ms`, **P95 turn latency**, and **Cost per Successfully Resolved Call** (Khushal).
+- [ ] *(Nice-to-have)* Add Admin Past Calls view (`GET /api/calls`) inspecting past transcripts and handoff summaries.
+- [ ] *(Nice-to-have)* Refine mobile responsiveness and visual polish after Must phases pass.
 
 ## Exit Criteria
-- A judge or user can open the web app, hold a live voice booking conversation, watch slots fill and bookings appear immediately, and inspect exact latency/cost metrics per turn.
-- UI remains legible and usable on both desktop (1280px+) and mobile (375px) screens.
+- A judge can start a live voice call in the browser, see the transcript stream, watch a booking/reschedule appear in the Bookings list, and read live P95 latency and Cost per Successfully Resolved Call.
 
 ## Risks / Notes
-- Browser echo/feedback loops can trigger false barge-in when using laptop speakers; recommend headphones for demos and enable browser `echoCancellation: true` on `getUserMedia`.
-- Keep the live demo screen uncluttered—place call + transcript + live booking status on the primary tab and past call forensics in an Admin tab.
+- Strictly defer Nice-to-have admin views until Phases 0–4 and the 4 core demo panels are rock solid.
+- Enable `echoCancellation: true` on `getUserMedia` and use headphones during live demos to prevent speaker feedback loops.

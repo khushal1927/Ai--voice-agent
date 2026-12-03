@@ -69,3 +69,52 @@ Concise log of architectural decisions, tradeoffs, and default assumptions for `
   - *Sequential phase-by-phase pairing*: Avoids conflicts but halves parallel throughput.
   - *Splitting by frontend vs. backend only*: Leaves Phase 1–4 bottlenecked on one backend developer.
 - **Consequences**: Phases 1 & 2 and Phases 3 & 4 run concurrently with near-zero file overlap; requires keeping the `DialogEngine` interface stable across merges.
+
+## ADR-0005: MCP as the tool interface
+- **Status**: Accepted
+- **Date**: 2026-12-03
+- **Context**: The PS-01 brief requires MCP tool integration alongside deterministic booking, FAQ, and handoff workflows.
+- **Decision**: Expose `check_slots`, `book`, `reschedule`, `cancel`, `faq_lookup`, and `handoff` through an MCP server (`backend/app/tools/mcp_server.py`) and route all agent tool calls through the MCP interface.
+- **Alternatives Considered**: Calling Python functions directly from the LLM loop without an MCP boundary.
+- **Consequences**: Standardizes tool discovery, schema validation, and tool-call logging; adds a thin local MCP transport hop that must stay `<20ms`.
+
+## ADR-0006: Verify-before-confirm policy
+- **Status**: Accepted
+- **Date**: 2026-12-03
+- **Context**: Voice agents can hallucinate booking confirmations before backend execution or when a slot is taken mid-call (Scenario 4) or an API times out (Scenario 9).
+- **Decision**: Enforce a strict **verify-before-confirm** policy: (1) verify caller identity (`name + phone` or `booking_id`) before reading/modifying appointments, (2) re-check slot availability inside the commit transaction, and (3) forbid the agent from stating an action succeeded unless the MCP tool returns `status="ok"`.
+- **Alternatives Considered**: Optimistic verbal confirmation before DB commit.
+- **Consequences**: Guarantees `0` false booking confirmations and clean recovery prompts when slots conflict or APIs time out.
+
+## ADR-0007: Mock sandbox APIs instead of real integrations
+- **Status**: Accepted
+- **Date**: 2026-12-03
+- **Context**: With a 4 December, 10:30 AM deadline, live OAuth/PSTN integrations (Twilio, Google Calendar, SMS gateways) add credential, webhook, and latency failure modes.
+- **Decision**: Keep real SQLite DB persistence for core appointments, and implement mock sandbox adapters for external calendar, CRM, and messaging notifications.
+- **Alternatives Considered**: Wiring live Google Calendar OAuth and Twilio SMS/PSTN before the deadline.
+- **Consequences**: Eliminates external OAuth/carrier flakiness during live judging while preserving clean adapter boundaries for post-hackathon production wiring.
+
+## ADR-0008: Provider-agnostic interfaces for swappable STT, LLM, and TTS
+- **Status**: Accepted
+- **Date**: 2026-12-03
+- **Context**: Integration flexibility accounts for 10% of judging; STT, LLM, and TTS providers must be swappable via configuration without rewriting the pipeline.
+- **Decision**: Define minimal Python `Protocol` adapter interfaces in `backend/app/voice/` and `backend/app/agent/`:
+
+```python
+class STTProvider(Protocol):
+    async def transcribe_stream(
+        self, audio_chunks: AsyncIterator[bytes], *, language: str = "en-IN"
+    ) -> AsyncIterator[TranscriptEvent]: ...
+
+class LLMProvider(Protocol):
+    async def stream_turn(
+        self, messages: list[dict], tools: list[dict]
+    ) -> AsyncIterator[LLMChunk]: ...
+
+class TTSProvider(Protocol):
+    async def synthesize_stream(
+        self, text_chunks: AsyncIterator[str]
+    ) -> AsyncIterator[bytes]: ...
+```
+- **Alternatives Considered**: Coupling directly to a single vendor SDK inside WebSocket handlers.
+- **Consequences**: Any STT/LLM/TTS vendor (or deterministic mock for CI) can be swapped via `.env` with zero changes to the Voice Gateway or Dialog Manager.

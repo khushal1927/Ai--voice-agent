@@ -2,63 +2,66 @@
 
 ## Overview
 
-`voice-agent` is structured as a low-latency, full-duplex streaming pipeline paired with deterministic backend booking state and validation.
+`voice-agent` is a low-latency, full-duplex streaming pipeline paired with an **MCP tool layer**, deterministic backend validation, identity verification, human handoff, and per-call cost/latency observability.
 
 ```mermaid
 flowchart LR
     User["User Client (Browser Mic / Audio Playback)"]
     GW["Voice Gateway (WebSocket + VAD + Barge-in)"]
-    STT["Streaming STT (Partial & Final Transcripts)"]
-    Agent["Dialog Manager & Streaming LLM (Slot State + Tool Calls)"]
-    Tools["Tool Layer & Validators (check_slots, book, reschedule, cancel, faq_lookup)"]
-    DB["Relational DB (services, slots, appointments, customers)"]
+    STT["Streaming STT (Swappable Adapter, Hinglish/en-IN)"]
+    Agent["Dialog Manager & Streaming LLM (Slot State + Verify-Before-Confirm)"]
+    ID["Identity Verification (Name + Phone / Booking ID)"]
+    MCP["MCP Tool Server (check_slots, book, reschedule, cancel, faq_lookup, handoff)"]
+    DB["Relational DB & Mock Sandbox APIs"]
     KB["FAQ Knowledge Base (data/)"]
+    Handoff["Human Handoff Module (Context Summary + Fallback)"]
     TTS["Streaming TTS (Sentence-Chunked Audio)"]
-    Dash["Operations Dashboard & Metrics (REST + WS Telemetry)"]
+    Obs["Observability Module (Traces, Tool Logs, P95 Latency & Cost Tracker)"]
+    Dash["Demo Dashboard (Call UI, Bookings, Cost per Resolved Call)"]
 
     User <-->|"Audio frames + control events"| GW
     GW -->|"Audio chunks"| STT
     STT -->|"Partial / final transcripts"| Agent
-    Agent <-->|"Validated tool calls & results"| Tools
-    Tools <-->|"Atomic transactions"| DB
-    Tools -->|"Grounded lookup"| KB
+    Agent -->|"Verify caller before read/modify"| ID
+    ID -->|"Verified context"| MCP
+    Agent <-->|"MCP tool calls & results"| MCP
+    MCP <-->|"Atomic commit-time re-check"| DB
+    MCP -->|"Grounded lookup"| KB
+    MCP -->|"Escalate / timeout fallback"| Handoff
     Agent -->|"Token stream -> sentence chunks"| TTS
     TTS -->|"Audio frames"| GW
-    GW -->|"Turn latency, transcript, cost"| Dash
-    DB -->|"Bookings & call history"| Dash
+    GW -->|"Turn latency, tool logs, cost"| Obs
+    Obs -->|"Metrics & traces"| Dash
+    DB -->|"Live bookings"| Dash
 ```
 
 ## End-to-End Data Flow
 
-1. **Audio Ingress**: Client captures microphone audio (16kHz PCM16 or Opus frames) and streams chunks over a persistent WebSocket (`WS /ws/voice`) to the Voice Gateway.
-2. **VAD & Speech Segmentation**: The Voice Gateway runs Voice Activity Detection (VAD) to detect speech onset (for immediate barge-in) and endpoint silence (to finalize a turn).
-3. **Streaming STT**: Audio chunks stream continuously to the STT provider. Interim transcripts aid endpointing/UI display; final endpointed text triggers a dialog turn.
-4. **Dialog Manager & LLM Tool Calling**:
-   - The Dialog Manager attaches conversation history and explicit slot state `{service, date, time, name, phone, status}` to the LLM prompt.
-   - If the LLM invokes a tool (`check_slots`, `book`, `reschedule`, `cancel`, `faq_lookup`), the Tool Layer validates arguments deterministically and executes atomic DB queries or KB lookups.
-   - If tool execution exceeds ~250ms, the gateway emits a short filler phrase so the caller never hears dead air.
-5. **Confirmation Gate & Idempotent Write**: Before `book` commits, the agent enters `confirming` status and reads back the full booking summary. Only explicit user confirmation triggers the atomic DB write with an idempotency key and unique slot constraint.
-6. **Sentence-Chunked Streaming TTS**: As the LLM streams reply tokens, a chunker buffers up to natural clause/sentence boundaries and dispatches each chunk immediately to streaming TTS. Audio chunks stream back over WebSocket for immediate playback.
-7. **Observability**: Every turn records stage timestamps (`stt_ms`, `llm_ttft_ms`, `tts_ttfb_ms`, `e2e_first_audio_ms`), token/character counts, estimated USD cost, and fallback events for the dashboard.
+1. **Audio Ingress**: Client streams mic audio over `WS /ws/voice` to the Voice Gateway.
+2. **VAD & Speech Segmentation**: The Voice Gateway runs VAD to detect speech onset (for `<100ms` barge-in) and endpoint silence (to finalize a turn).
+3. **Streaming STT**: Audio chunks stream continuously to the swappable STT adapter (supporting English and Hinglish/noisy audio).
+4. **Dialog Manager & Identity Verification**:
+   - The Dialog Manager tracks `{service, date, time, name, phone, verified, status}`.
+   - Before reading or modifying an existing appointment, the **Identity Verification** step validates `name + phone` or `booking_id` and refuses requests for another customer's data.
+5. **MCP Tool Layer & Verify-Before-Confirm**:
+   - The agent invokes `check_slots`, `book`, `reschedule`, `cancel`, `faq_lookup`, and `handoff` exclusively via the **MCP Tool Server**.
+   - `book` and `reschedule` perform a **commit-time slot re-check** inside an atomic DB transaction.
+   - Under the **verify-before-confirm** rule, the agent never claims an action succeeded until the MCP tool returns success.
+   - Mock sandbox APIs handle external calendar, CRM, and messaging side effects cleanly.
+6. **Human Handoff & Recovery**:
+   - On API timeout, unrecoverable error, out-of-KB question, or explicit user request, the **Handoff Module** generates a concise call summary (`intent`, `slots`, `reason`) and provides a fallback message/callback note if no human agent is available.
+7. **Sentence-Chunked Streaming TTS**: LLM tokens stream through a clause/sentence chunker into the swappable TTS adapter for immediate playback.
+8. **Observability Module**: Logs structured traces, tool call outcomes, per-turn latency (`P95 <= 2.0s`; internal `<800ms` first-audio target), and unit costs (`STT sec`, `LLM tokens`, `TTS chars`) to compute **Cost per Successfully Resolved Call**.
 
 ## Streaming Design Notes
 
-### Latency Budget (Target: `<800ms` First Audio)
-| Stage | Target Budget | Key Lever |
-|---|---|---|
-| Endpointing + STT Final | 150–250ms | Tuned VAD silence hangover + continuous streaming STT |
-| LLM Time-to-First-Token (TTFT) | 200–350ms | Concise system prompt, fast model tier, streaming output |
-| Sentence Chunker + TTS TTFB | 150–250ms | Flush first short clause on punctuation, streaming TTS WebSocket |
-| Network + Playback Buffering | 50–100ms | Persistent WebSocket + small client audio jitter buffer |
+### Latency & Cost Targets
+| Metric | Brief Target | Internal Goal | Key Lever |
+|---|---|---|---|
+| P95 Turn Latency | `<= 2.0s` | `<= 1.2s` | Streaming STT/LLM/TTS + fast model routing |
+| P50 First Audio | — | `< 800ms` | Sentence-chunked TTS + tuned VAD hangover |
+| Cost per Resolved Call | Minimized (15% judging) | Tracked per call | Short 1–2 sentence replies + configurable price table |
 
 ### Barge-In & Cancellation
-- Each assistant turn runs under a per-turn cancellation scope (`asyncio.TaskGroup` / `asyncio.Event`).
-- When VAD detects sustained user speech while the bot is `Speaking`, the Voice Gateway immediately:
-  1. Sends a `{"type": "clear_audio"}` control frame so the client flushes its playback buffer.
-  2. Cancels in-flight LLM token generation and TTS streaming tasks.
-  3. Truncates unplayed assistant text from the canonical conversation history so the LLM knows what the user actually heard.
-
-### Cost & Reliability Controls
-- **Voice-first prompt brevity**: Restricting responses to 1–2 spoken sentences lowers both LLM output tokens and TTS character costs.
-- **Model routing & timeouts**: Fast streaming models handle conversational turns; strict per-stage timeouts feed a fallback chain (retry → lighter response → human handoff).
-- **Zero-trust LLM parameters**: Date parsing, business hours, and slot availability checks always execute in deterministic backend code (`backend/app/tools/validators.py`).
+- Each turn runs inside an `asyncio` cancellation scope.
+- When VAD detects user speech during `Speaking`, the gateway emits `{"type": "clear_audio"}`, cancels active LLM/TTS tasks in `<100ms`, and records only the spoken prefix in history.
