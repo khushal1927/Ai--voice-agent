@@ -13,14 +13,14 @@ Harden the agent against hallucinations, API timeouts, and out-of-scope queries,
 - Simulated-caller automated test suite (`backend/tests/scenarios/`) covering Scenarios 1–10 and a metric summary runner (`scripts/run_evals.py`)
 
 ## Task Checklist
-- [ ] Implement deterministic backend validators (`backend/app/tools/validators.py`) for dates, business hours, phone format, and live DB availability.
-- [ ] Build `data/faq.json` and grounded `faq_lookup` MCP tool; enforce **"I don't know"** + human handoff offer when a question is outside the KB (Scenarios 1 & 2).
-- [ ] Implement **API-timeout recovery**: catch tool/provider timeouts, never claim success, retry once automatically, and offer human handoff if the retry fails (Scenario 9).
-- [ ] Implement **human handoff** (`handoff` MCP tool) generating a concise call summary (`intent`, `slots`, `reason`) and a graceful fallback message + callback/ticket note if no human is available (Scenario 8).
-- [ ] Add low-confidence STT clarification prompts and strict scope/security guardrails (refuse other customers' data — Scenario 10).
-- [ ] Implement automated simulated-caller tests in `backend/tests/scenarios/`—one test per scenario for `scenario_01` through `scenario_10`.
-- [ ] Build `scripts/run_evals.py` runner outputting per-scenario pass/fail plus aggregate **task completion rate** (`>=85%`), **false confirmations** (`=0`), **hallucination rate** (`<=2%`), and **handoff success** (`>=98%`).
-- [ ] Wire the scenario suite into CI (`pytest`) with deterministic mocks for fast checks and a live-eval flag for pre-demo verification.
+- [x] Implement deterministic backend validators (`backend/app/tools/validators.py`) for dates, business hours, phone format, and live DB availability.
+- [x] Build `data/faq.json` and grounded `faq_lookup` MCP tool; enforce **"I don't know"** + human handoff offer when a question is outside the KB (Scenarios 1 & 2).
+- [x] Implement **API-timeout recovery**: catch tool/provider timeouts, never claim success, retry once automatically, and offer human handoff if the retry fails (Scenario 9).
+- [x] Implement **human handoff** (`handoff` MCP tool) generating a concise call summary (`intent`, `slots`, `reason`) and a graceful fallback message + callback/ticket note if no human is available (Scenario 8).
+- [x] Add low-confidence STT clarification prompts and strict scope/security guardrails (refuse other customers' data — Scenario 10).
+- [x] Implement automated simulated-caller tests in `backend/tests/scenarios/`—one test per scenario for `scenario_01` through `scenario_10`.
+- [x] Build `scripts/run_evals.py` runner outputting per-scenario pass/fail plus aggregate **task completion rate** (`>=85%`), **false confirmations** (`=0`), **hallucination rate** (`<=2%`), and **handoff success** (`>=98%`).
+- [x] Wire the scenario suite into CI (`pytest`) with deterministic mocks for fast checks and a live-eval flag for pre-demo verification.
 
 ## Exit Criteria
 - All 10 standard scenarios pass in the automated runner.

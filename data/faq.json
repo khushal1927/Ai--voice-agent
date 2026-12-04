@@ -1,0 +1,95 @@
+[
+  {
+    "id": "faq-hours",
+    "category": "hours",
+    "question": "What are your clinic hours?",
+    "keywords": [
+      "hours",
+      "timing",
+      "timings",
+      "open",
+      "close",
+      "closed",
+      "saturday",
+      "sunday",
+      "weekday",
+      "schedule",
+      "kab khulta",
+      "baje"
+    ],
+    "answer": "We are open Monday through Saturday from 9 AM to 6 PM and closed on Sundays."
+  },
+  {
+    "id": "faq-services-pricing",
+    "category": "pricing",
+    "question": "What dental services do you offer and what are the consultation charges?",
+    "keywords": [
+      "service",
+      "services",
+      "price",
+      "cost",
+      "fee",
+      "fees",
+      "charge",
+      "charges",
+      "cleaning",
+      "checkup",
+      "root canal",
+      "orthodontic",
+      "braces"
+    ],
+    "answer": "We offer Dental Checkup for 500 rupees, Dental Cleaning for 800 rupees, Orthodontic Review for 700 rupees, and Root Canal Consultation for 1200 rupees."
+  },
+  {
+    "id": "faq-location-parking",
+    "category": "location",
+    "question": "Where is the clinic located and is parking available?",
+    "keywords": [
+      "location",
+      "address",
+      "where",
+      "parking",
+      "reach",
+      "directions"
+    ],
+    "answer": "We are located on the 2nd Floor of Horizon Plaza on MG Road, with free basement visitor parking."
+  },
+  {
+    "id": "faq-cancellation",
+    "category": "policy",
+    "question": "What is your cancellation and rescheduling policy?",
+    "keywords": [
+      "policy",
+      "reschedule policy",
+      "cancel policy",
+      "fee for cancel",
+      "refund"
+    ],
+    "answer": "You can reschedule or cancel your appointment free of charge at least 2 hours before your scheduled time."
+  },
+  {
+    "id": "faq-payment",
+    "category": "payment",
+    "question": "What payment methods do you accept?",
+    "keywords": [
+      "payment",
+      "pay",
+      "upi",
+      "card",
+      "cash"
+    ],
+    "answer": "We accept UPI, credit or debit cards, and cash at the clinic reception desk."
+  },
+  {
+    "id": "faq-walkin",
+    "category": "policy",
+    "question": "Do you accept walk-ins or only prior appointments?",
+    "keywords": [
+      "walk-in",
+      "walk in",
+      "walkin",
+      "without appointment"
+    ],
+    "answer": "We recommend booking a slot in advance, though limited same-day walk-ins are accommodated if a dentist is free."
+  }
+]

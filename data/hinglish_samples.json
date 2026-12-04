@@ -1,0 +1,30 @@
+[
+  {
+    "id": "hinglish-01",
+    "transcript": "Bhaiya, kal subah 11 baje dental checkup ka slot mil jayega kya?",
+    "expected_service": "Dental Checkup",
+    "expected_day_offset": 1,
+    "expected_time": "11:00"
+  },
+  {
+    "id": "hinglish-02",
+    "transcript": "Kal subah 11 baje dental cleaning book kar do",
+    "expected_service": "Dental Cleaning",
+    "expected_day_offset": 1,
+    "expected_time": "11:00"
+  },
+  {
+    "id": "hinglish-03",
+    "transcript": "uhm aaj shaam 4 baje daant safai ka slot chahiye",
+    "expected_service": "Dental Cleaning",
+    "expected_day_offset": 0,
+    "expected_time": "16:00"
+  },
+  {
+    "id": "hinglish-04",
+    "transcript": "somvar 2 PM ko root canal checkup book karna hai",
+    "expected_service": "Root Canal Consultation",
+    "expected_day_offset": 3,
+    "expected_time": "14:00"
+  }
+]

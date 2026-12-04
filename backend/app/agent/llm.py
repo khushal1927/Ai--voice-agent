@@ -15,6 +15,9 @@ logger = logging.getLogger(__name__)
 
 VOICE_SYSTEM_PROMPT = (
     "You are a helpful, polite AI appointment receptionist. "
+    "Understand English and code-mixed Hindi/Hinglish phrases such as "
+    "'kal subah 11 baje' (tomorrow 11 AM), 'aaj' (today), 'daant safai' (dental cleaning), "
+    "and 'book kar do' (please book). "
     "Respond in 1 to 2 short, natural spoken sentences. "
     "Never use markdown, bullet points, asterisks, or emojis."
 )

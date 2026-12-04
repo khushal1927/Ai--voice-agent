@@ -10,10 +10,10 @@ Allowed statuses: `Not started` | `In progress` | `Done`.
 |---|---|---|---|---|---|
 | Phase 0 | Repo setup, virtualenv, FastAPI `/health`, config, logging, lint, CI | **Must** | Khushal & Manthan | Done | [phase-0-setup.md](phase-0-setup.md) |
 | Phase 1 | End-to-end streaming STT → LLM → TTS voice loop MVP | **Must** | **Khushal** | Done | [phase-1-voice-loop-mvp.md](phase-1-voice-loop-mvp.md) |
-| Phase 2 | DB schema, identity check, verify-before-confirm, slot re-check, MCP server | **Must** | **Manthan** | Not started | [phase-2-booking-brain.md](phase-2-booking-brain.md) |
+| Phase 2 | DB schema, identity check, verify-before-confirm, slot re-check, MCP server | **Must** | **Manthan** | Done | [phase-2-booking-brain.md](phase-2-booking-brain.md) |
 | Phase 3 | Full streaming, barge-in, P95 `<=2.0s` (`<800ms` goal), Cost per Resolved Call | **Must** | **Khushal** | In progress | [phase-3-realtime-quality.md](phase-3-realtime-quality.md) |
-| Phase 4 | 10-scenario automated suite, timeout recovery, KB "I don't know", handoff | **Must** | **Manthan** | Not started | [phase-4-reliability-guardrails.md](phase-4-reliability-guardrails.md) |
-| Phase 5 | Minimal demo Dashboard (Call UI, transcript, bookings, latency/cost panel) | **Should** | **Khushal & Manthan** | In progress | [phase-5-frontend-dashboard.md](phase-5-frontend-dashboard.md) |
+| Phase 4 | 10-scenario automated suite, timeout recovery, KB "I don't know", handoff | **Must** | **Manthan** | Done | [phase-4-reliability-guardrails.md](phase-4-reliability-guardrails.md) |
+| Phase 5 | Minimal demo Dashboard (Call UI, transcript, bookings, latency/cost panel) | **Should** | **Khushal & Manthan** | Done | [phase-5-frontend-dashboard.md](phase-5-frontend-dashboard.md) |
 | Phase 6 | Hinglish & noise handling (Scenario 7) + mock sandbox APIs | **Should** | **Khushal & Manthan** | In progress | [phase-6-standout-features.md](phase-6-standout-features.md) |
 | Phase 7 | Feature freeze, performance/cost report, failure-recovery demo, README | **Must** | **Khushal & Manthan** | Not started | [phase-7-demo-submission.md](phase-7-demo-submission.md) |
 | Phase 8 | Self-Improving Voice Agent (human-gated proposals + rollback) | **Optional** | **Khushal & Manthan** | Not started | [phase-8-innovation-track.md](phase-8-innovation-track.md) |

@@ -20,10 +20,10 @@ Build a minimal, reliable, demo-focused web UI showing the live voice call, real
 - [x] Scaffold minimal Call UI & Dashboard in `frontend/index.html` with a clean 2-column demo layout.
 - [x] Build WebSocket audio client with mic toggle, streaming playback queue, and instant audio flush on barge-in (Khushal).
 - [x] Build Call Screen + Live Transcript panel showing real-time user/assistant turns and active slot state (Khushal).
-- [ ] Implement backend REST endpoints `GET /api/appointments` and `GET /api/metrics/summary` (Manthan — `/api/metrics/summary` ready; `/api/appointments` pending Manthan).
+- [x] Implement backend REST endpoints `GET /api/appointments` and `GET /api/metrics/summary` (Manthan — `/api/appointments` & `/api/services` implemented in `routes_appointments.py`; `/api/metrics/summary` ready).
 - [x] Build Bookings List panel showing confirmed, rescheduled, and cancelled appointments with auto-refresh (UI wired to `/api/appointments`).
 - [x] Build Latency & Cost panel displaying per-turn `e2e_first_audio_ms`, **P95 turn latency**, and **Cost per Successfully Resolved Call** (Khushal).
-- [ ] *(Nice-to-have)* Add Admin Past Calls view (`GET /api/calls`) inspecting past transcripts and handoff summaries.
+- [x] *(Nice-to-have)* Add Admin Past Calls view (`GET /api/calls`) inspecting past transcripts and handoff summaries (backend `GET /api/calls` & `GET /api/calls/{id}` implemented in `routes_calls.py`).
 - [ ] *(Nice-to-have)* Refine mobile responsiveness and visual polish after Must phases pass.
 
 ## Exit Criteria

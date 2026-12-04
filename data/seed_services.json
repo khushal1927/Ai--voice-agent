@@ -1,0 +1,90 @@
+{
+  "clinic_name": "SmileCare Dental Clinic",
+  "hours_summary": "Monday through Saturday from 9 AM to 6 PM (closed Sundays)",
+  "open_days": [0, 1, 2, 3, 4, 5],
+  "slot_times": [
+    "09:00",
+    "10:00",
+    "11:00",
+    "12:00",
+    "14:00",
+    "15:00",
+    "16:00",
+    "17:00"
+  ],
+  "days_ahead": 14,
+  "services": [
+    {
+      "service_id": "dental_cleaning",
+      "name": "Dental Cleaning",
+      "duration_minutes": 30,
+      "price_inr": 800,
+      "aliases": [
+        "dental cleaning",
+        "cleaning",
+        "teeth cleaning",
+        "scaling",
+        "daant safai",
+        "safai"
+      ]
+    },
+    {
+      "service_id": "dental_checkup",
+      "name": "Dental Checkup",
+      "duration_minutes": 30,
+      "price_inr": 500,
+      "aliases": [
+        "dental checkup",
+        "checkup",
+        "check-up",
+        "consultation",
+        "dental consult",
+        "daant checkup",
+        "daant dikhana"
+      ]
+    },
+    {
+      "service_id": "root_canal",
+      "name": "Root Canal Consultation",
+      "duration_minutes": 45,
+      "price_inr": 1200,
+      "aliases": [
+        "root canal",
+        "root canal consultation",
+        "rct"
+      ]
+    },
+    {
+      "service_id": "orthodontic_review",
+      "name": "Orthodontic Review",
+      "duration_minutes": 30,
+      "price_inr": 700,
+      "aliases": [
+        "orthodontic",
+        "orthodontic review",
+        "braces",
+        "aligners"
+      ]
+    }
+  ],
+  "sample_appointments": [
+    {
+      "booking_id": "BK-RAHUL1",
+      "service_id": "dental_checkup",
+      "day_offset": 1,
+      "time": "10:00",
+      "name": "Rahul Sharma",
+      "phone": "9998887776",
+      "idempotency_key": "seed-rahul-1"
+    },
+    {
+      "booking_id": "BK-VIKRAM",
+      "service_id": "dental_cleaning",
+      "day_offset": 2,
+      "time": "10:00",
+      "name": "Vikram Patel",
+      "phone": "9123456789",
+      "idempotency_key": "seed-vikram-1"
+    }
+  ]
+}
