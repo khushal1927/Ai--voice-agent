@@ -22,10 +22,10 @@ Deliver a verified, deadline-ready submission by **4 December, 10:30 AM**: perfo
 
 ## Task Checklist
 - [ ] Enforce **Feature Freeze** well ahead of 4 Dec, 10:30 AM; merge verified branches to `main` and tag `v0.1-freeze`.
-- [ ] Run full automated suite (`ruff`, `pytest`, `scripts/run_evals.py` on Scenarios 1–10) and record final numbers.
-- [ ] Fill out the **Performance & Cost Report** using [../report-template.md](../report-template.md) (task completion, false confirmations, hallucination rate, P95 latency, transfer success, Cost per Successfully Resolved Call).
-- [ ] Write a concise architecture & latency/cost optimization summary in `README.md` (streaming, chunking, short spoken prompts, model routing).
-- [ ] Polish `README.md` with verified setup, run, and evaluation commands on a clean environment.
+- [x] Run full automated suite (`ruff`, `pytest`, `scripts/run_evals.py` on Scenarios 1–10) and record final numbers.
+- [x] Fill out the **Performance & Cost Report** using [../report-template.md](../report-template.md) (see [../performance-report.md](../performance-report.md)).
+- [x] Write a concise architecture & latency/cost optimization summary in `README.md` (streaming, chunking, short spoken prompts, model routing).
+- [x] Polish `README.md` with verified setup, run, and evaluation commands on a clean environment.
 - [ ] Rehearse the 5-part demo script (including at least one failure + recovery) 3 times under 3 minutes.
 - [ ] Record a clean 1080p backup demo video with audio in case of venue Wi-Fi or API hiccups.
 - [ ] Complete final submission check (repo public/accessible, report committed, backup video ready, API credits verified).

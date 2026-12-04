@@ -46,6 +46,10 @@ class DeepgramSTTProvider:
         self._api_key = api_key
         self._model = model
         self._default_language = default_language
+        self._client = httpx.AsyncClient(timeout=15.0)
+
+    async def aclose(self) -> None:
+        await self._client.aclose()
 
     async def transcribe_stream(
         self,
@@ -70,10 +74,9 @@ class DeepgramSTTProvider:
             "Authorization": f"Token {self._api_key}",
             "Content-Type": "audio/webm",
         }
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            resp = await client.post(url, params=params, headers=headers, content=bytes(buffer))
-            resp.raise_for_status()
-            data = resp.json()
+        resp = await self._client.post(url, params=params, headers=headers, content=bytes(buffer))
+        resp.raise_for_status()
+        data = resp.json()
 
         alt = data.get("results", {}).get("channels", [{}])[0].get("alternatives", [{}])[0]
         transcript = alt.get("transcript", "").strip()

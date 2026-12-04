@@ -55,33 +55,36 @@ class OpenAITTSProvider:
         self._base_url = base_url.rstrip("/")
         self._model = model
         self._voice = voice
+        self._client = httpx.AsyncClient(timeout=20.0)
+
+    async def aclose(self) -> None:
+        await self._client.aclose()
 
     async def synthesize_stream(self, text_chunks: AsyncIterator[str]) -> AsyncIterator[bytes]:
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
         }
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            async for chunk in text_chunks:
-                text = chunk.strip()
-                if not text:
-                    continue
-                payload = {
-                    "model": self._model,
-                    "voice": self._voice,
-                    "input": text,
-                    "response_format": "mp3",
-                }
-                async with client.stream(
-                    "POST",
-                    f"{self._base_url}/audio/speech",
-                    headers=headers,
-                    json=payload,
-                ) as resp:
-                    resp.raise_for_status()
-                    async for audio_chunk in resp.aiter_bytes(chunk_size=4096):
-                        if audio_chunk:
-                            yield audio_chunk
+        async for chunk in text_chunks:
+            text = chunk.strip()
+            if not text:
+                continue
+            payload = {
+                "model": self._model,
+                "voice": self._voice,
+                "input": text,
+                "response_format": "mp3",
+            }
+            async with self._client.stream(
+                "POST",
+                f"{self._base_url}/audio/speech",
+                headers=headers,
+                json=payload,
+            ) as resp:
+                resp.raise_for_status()
+                async for audio_chunk in resp.aiter_bytes(chunk_size=4096):
+                    if audio_chunk:
+                        yield audio_chunk
 
 
 class DeepgramTTSProvider:
@@ -90,6 +93,10 @@ class DeepgramTTSProvider:
     def __init__(self, api_key: str, *, model: str = "aura-asteria-en") -> None:
         self._api_key = api_key
         self._model = model
+        self._client = httpx.AsyncClient(timeout=20.0)
+
+    async def aclose(self) -> None:
+        await self._client.aclose()
 
     async def synthesize_stream(self, text_chunks: AsyncIterator[str]) -> AsyncIterator[bytes]:
         url = "https://api.deepgram.com/v1/speak"
@@ -98,22 +105,21 @@ class DeepgramTTSProvider:
             "Authorization": f"Token {self._api_key}",
             "Content-Type": "application/json",
         }
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            async for chunk in text_chunks:
-                text = chunk.strip()
-                if not text:
-                    continue
-                async with client.stream(
-                    "POST",
-                    url,
-                    params=params,
-                    headers=headers,
-                    json={"text": text},
-                ) as resp:
-                    resp.raise_for_status()
-                    async for audio_chunk in resp.aiter_bytes(chunk_size=4096):
-                        if audio_chunk:
-                            yield audio_chunk
+        async for chunk in text_chunks:
+            text = chunk.strip()
+            if not text:
+                continue
+            async with self._client.stream(
+                "POST",
+                url,
+                params=params,
+                headers=headers,
+                json={"text": text},
+            ) as resp:
+                resp.raise_for_status()
+                async for audio_chunk in resp.aiter_bytes(chunk_size=4096):
+                    if audio_chunk:
+                        yield audio_chunk
 
 
 def _is_configured(key: str) -> bool:

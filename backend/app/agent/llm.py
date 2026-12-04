@@ -69,6 +69,10 @@ class OpenAICompatibleLLMProvider:
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
         self._model = model
+        self._client = httpx.AsyncClient(timeout=20.0)
+
+    async def aclose(self) -> None:
+        await self._client.aclose()
 
     async def stream_turn(
         self,
@@ -89,31 +93,30 @@ class OpenAICompatibleLLMProvider:
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
         }
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            for attempt in range(2):
-                async with client.stream(
-                    "POST",
-                    f"{self._base_url}/chat/completions",
-                    headers=headers,
-                    json=payload,
-                ) as resp:
-                    if resp.status_code in {429, 503} and attempt == 0:
-                        logger.warning("LLM returned %s; retrying once...", resp.status_code)
-                        await asyncio.sleep(0.4)
+        for attempt in range(2):
+            async with self._client.stream(
+                "POST",
+                f"{self._base_url}/chat/completions",
+                headers=headers,
+                json=payload,
+            ) as resp:
+                if resp.status_code in {429, 503} and attempt == 0:
+                    logger.warning("LLM returned %s; retrying once...", resp.status_code)
+                    await asyncio.sleep(0.4)
+                    continue
+                resp.raise_for_status()
+                async for line in resp.aiter_lines():
+                    if not line.startswith("data: "):
                         continue
-                    resp.raise_for_status()
-                    async for line in resp.aiter_lines():
-                        if not line.startswith("data: "):
-                            continue
-                        raw = line[6:].strip()
-                        if raw == "[DONE]":
-                            yield LLMChunk(text="", is_final=True)
-                            return
-                        chunk_json = json.loads(raw)
-                        delta = chunk_json.get("choices", [{}])[0].get("delta", {}).get("content")
-                        if delta:
-                            yield LLMChunk(text=delta, is_final=False)
-                    return
+                    raw = line[6:].strip()
+                    if raw == "[DONE]":
+                        yield LLMChunk(text="", is_final=True)
+                        return
+                    chunk_json = json.loads(raw)
+                    delta = chunk_json.get("choices", [{}])[0].get("delta", {}).get("content")
+                    if delta:
+                        yield LLMChunk(text=delta, is_final=False)
+                return
 
 
 def _is_configured(key: str) -> bool:

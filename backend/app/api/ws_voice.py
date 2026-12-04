@@ -372,4 +372,9 @@ async def voice_gateway(websocket: WebSocket) -> None:
         logger.info("Voice WebSocket disconnected")
     finally:
         await _cancel_active_turn()
+        for provider in (stt, llm, tts):
+            aclose = getattr(provider, "aclose", None)
+            if callable(aclose):
+                with contextlib.suppress(Exception):
+                    await aclose()
         clear_log_context()

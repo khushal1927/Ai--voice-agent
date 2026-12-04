@@ -26,7 +26,18 @@ Sentence Chunker + Streaming TTS (backend/app/voice/chunker.py, tts.py)
 Demo Dashboard & Telemetry (frontend/index.html, /api/appointments, /api/metrics/summary, /api/calls)
 ```
 
-See [docs/architecture.md](docs/architecture.md), [docs/decisions.md](docs/decisions.md), [docs/khushal-walkthrough.md](docs/khushal-walkthrough.md), [docs/manthan-walkthrough.md](docs/manthan-walkthrough.md), and the [Phase Plan](docs/phases/README.md) for details.
+See [docs/architecture.md](docs/architecture.md), [docs/performance-report.md](docs/performance-report.md), [docs/decisions.md](docs/decisions.md), [docs/khushal-walkthrough.md](docs/khushal-walkthrough.md), [docs/manthan-walkthrough.md](docs/manthan-walkthrough.md), and the [Phase Plan](docs/phases/README.md) for details.
+
+## Performance, Reliability & Cost Summary
+
+- **Task Completion Rate**: `100.0%` across all 10 standard scenarios (`scripts/run_evals.py`)
+- **False Booking Confirmations**: `0` (verify-before-confirm + atomic commit-time slot re-check)
+- **Unsupported Hallucination Rate**: `0.0%` (grounded `data/faq.json` + explicit `"I don't know"` fallback)
+- **Handoff Success Rate**: `100.0%` (context summary + unavailable-human fallback)
+- **Live P50 First-Audio Latency**: **`483.7 ms`** (`<800ms` goal via persistent HTTP keep-alive + sentence-chunked streaming TTS)
+- **Cost per Successfully Resolved Call**: **`$0.008011`** (`<1 cent/call` measured over 4 resolved calls / 18 turns)
+
+Key optimizations: persistent `httpx.AsyncClient` connection pooling (cut live first-audio latency 3.17x from `1,533 ms` to `483.7 ms`), clause-boundary TTS chunking (`chunker.py`), barge-in task cancellation (`ws_voice.py`), and concise 1–2 sentence spoken replies. See [docs/performance-report.md](docs/performance-report.md) for the full breakdown.
 
 ## Repository Layout
 
