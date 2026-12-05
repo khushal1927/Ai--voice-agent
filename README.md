@@ -77,4 +77,14 @@ pytest -v
 
 # Run 10-scenario evaluation summary report
 python scripts/run_evals.py
+
+# Run 18-turn WebSocket latency & cost benchmark (offline mock or --live)
+python scripts/benchmark_turns.py
+
+# Phase 8 Innovation Track: analyze failed/escalated calls & draft human-gated KB proposal
+python scripts/analyze_failures.py --input data/sample_failed_calls.json
+# Approve & apply with automatic rollback snapshot:
+# python scripts/analyze_failures.py --approve data/proposals/proposal_<timestamp>.json
+# Instant rollback:
+# python scripts/analyze_failures.py --rollback data/proposals/rollback_<timestamp>.json
 ```

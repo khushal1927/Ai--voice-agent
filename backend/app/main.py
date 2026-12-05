@@ -11,6 +11,7 @@ from app.agent.dialog_engine import BookingDialogEngine
 from app.api.health import router as health_router
 from app.api.routes_appointments import router as appointments_router
 from app.api.routes_calls import router as calls_router
+from app.api.routes_proposals import router as proposals_router
 from app.api.ws_voice import router as ws_voice_router
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
@@ -42,6 +43,7 @@ def _attach_booking_runtime(
 
     application.state.booking_store = store
     application.state.sandbox = sandbox
+    application.state.faq_kb = faq_kb
     application.state.mcp_server = mcp_server
     application.state.mcp_client = mcp_client
     application.state.dialog_engine = BookingDialogEngine(
@@ -87,6 +89,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     application.include_router(health_router)
     application.include_router(appointments_router)
     application.include_router(calls_router)
+    application.include_router(proposals_router)
     application.include_router(ws_voice_router)
 
     @application.get("/", include_in_schema=False, response_model=None)

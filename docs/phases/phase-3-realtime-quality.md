@@ -4,7 +4,7 @@
 **Branch**: `khushal/phase-3-realtime`
 
 ## Goal
-Achieve natural, interruption-safe real-time conversation (`P95 turn latency <= 2.0s`; internal target `<800ms` first audio) with full-duplex streaming, barge-in, and complete per-call cost and latency observability—headlined by **Cost per Successfully Resolved Call**.
+Achieve natural, interruption-safe real-time conversation (`P95 turn latency <= 2.0s` from end-of-user-turn to first agent audio response; internal P50 goal `<800ms`) with full-duplex streaming, barge-in, and complete per-call cost and latency observability—headlined by **Cost per Successfully Resolved Call**.
 
 ## Deliverables
 - Full-duplex streaming pipeline (partial STT → streaming LLM tokens → sentence-chunked streaming TTS)
@@ -23,7 +23,7 @@ Achieve natural, interruption-safe real-time conversation (`P95 turn latency <= 
 - [x] Benchmark 20 spoken turns and tune model tier, chunking, and VAD until P50 first audio is `<800ms` and P95 turn latency is `<=2.0s`. *(Measured live P50 first audio `483.7 ms` via keep-alive + chunking; offline 18-turn P95 `7.03 ms`.)*
 
 ## Exit Criteria
-- `P95 turn latency <= 2.0s` (internal P50 first-audio target `<800ms`) with stage breakdown logged per turn.
+- `P95 turn latency <= 2.0s` (end-of-user-turn to first agent audio response; internal P50 goal `<800ms`) with stage breakdown logged per turn.
 - Barge-in stops bot audio cleanly and switches to listening.
 - Every call records total USD cost, resolution status, and contributes to **Cost per Successfully Resolved Call**.
 

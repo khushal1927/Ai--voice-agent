@@ -53,3 +53,9 @@ BookingDialogEngine (backend/app/agent/dialog_engine.py)
 ### Phase 6: Hinglish & Sandbox Verification (`manthan/phase-6-hinglish-prompt`)
 - **Hinglish Prompt & Slot Extraction**: Updated `VOICE_SYSTEM_PROMPT` (`backend/app/agent/llm.py`) and `HINGLISH_VOICE_SYSTEM_PROMPT` (`backend/app/agent/dialog_engine.py`), plus `data/hinglish_samples.json`.
 - **Mock Sandbox Suite (`backend/app/tools/sandbox.py`, `backend/tests/test_hinglish_sandbox.py`)**: Logs non-blocking Calendar, CRM, and SMS/WhatsApp payloads on every booking/reschedule/cancel.
+
+### Phase 8: Signature Innovation Track — Self-Improving Voice Agent
+- **Failure Analyzer & Proposal Engine (`backend/app/agent/self_improve.py`, `scripts/analyze_failures.py`, `backend/app/api/routes_proposals.py`)**:
+  - Scans persisted or sample call transcripts (`data/sample_failed_calls.json`), groups out-of-KB, timeout, and escalation gaps into themes, and synthesizes candidate FAQ entries + regression tests.
+  - Validates every draft proposal in an isolated temporary directory against all 10 standard scenarios + new regression tests (`0` regressions allowed) before saving `data/proposals/proposal_<timestamp>.json` as `pending_approval`.
+  - Requires explicit operator approval (`--approve` or `POST /api/proposals/{id}/approve`), saves a rollback snapshot (`data/proposals/rollback_<timestamp>.json`), and supports one-command rollback (`--rollback`).

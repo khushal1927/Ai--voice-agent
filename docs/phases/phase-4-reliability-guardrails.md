@@ -20,7 +20,7 @@ Harden the agent against hallucinations, API timeouts, and out-of-scope queries,
 - [x] Add low-confidence STT clarification prompts and strict scope/security guardrails (refuse other customers' data — Scenario 10).
 - [x] Implement automated simulated-caller tests in `backend/tests/scenarios/`—one test per scenario for `scenario_01` through `scenario_10`.
 - [x] Build `scripts/run_evals.py` runner outputting per-scenario pass/fail plus aggregate **task completion rate** (`>=85%`), **false confirmations** (`=0`), **hallucination rate** (`<=2%`), and **handoff success** (`>=98%`).
-- [x] Wire the scenario suite into CI (`pytest`) with deterministic mocks for fast checks and a live-eval flag for pre-demo verification.
+- [x] Wire the scenario suite into CI (`pytest`) with deterministic mocks for fast checks alongside `scripts/run_evals.py` (and `scripts/benchmark_turns.py --live` for pre-demo live verification).
 
 ## Exit Criteria
 - All 10 standard scenarios pass in the automated runner.

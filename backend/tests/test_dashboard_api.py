@@ -38,7 +38,7 @@ def test_ws_booking_updates_appointments_and_calls_api(monkeypatch: pytest.Monke
         ws.receive_json()  # listening
 
         for turn_text in (
-            "I'd like to book a dental cleaning tomorrow at 11 AM.",
+            "I'd like to book a dental cleaning Monday at 11 AM.",
             "My name is Neha Kapoor, phone 9822233344.",
             "Yes, please book it.",
         ):

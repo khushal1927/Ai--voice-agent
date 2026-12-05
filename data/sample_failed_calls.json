@@ -1,0 +1,104 @@
+[
+  {
+    "call_id": "call-gap-101",
+    "resolved": false,
+    "escalated": true,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Do you offer pediatric kids dental checkups?"
+      },
+      {
+        "role": "assistant",
+        "content": "I don't know the answer to that from our clinic information. Would you like me to connect you with a human receptionist?"
+      }
+    ],
+    "tool_calls": [
+      {
+        "turn": 1,
+        "tool": "faq_lookup",
+        "arguments": {
+          "query": "Do you offer pediatric kids dental checkups?"
+        },
+        "status": "ok",
+        "result": {
+          "status": "ok",
+          "found": false,
+          "answer": null,
+          "suggest_handoff": true
+        }
+      }
+    ],
+    "handoff_summary": {
+      "intent": "faq",
+      "reason": "out_of_kb"
+    }
+  },
+  {
+    "call_id": "call-gap-102",
+    "resolved": false,
+    "escalated": true,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Is there a pediatric dentist available for kids?"
+      },
+      {
+        "role": "assistant",
+        "content": "I don't know the answer to that from our clinic information. Would you like me to connect you with a human receptionist?"
+      }
+    ],
+    "tool_calls": [
+      {
+        "turn": 1,
+        "tool": "faq_lookup",
+        "arguments": {
+          "query": "Is there a pediatric dentist available for kids?"
+        },
+        "status": "ok",
+        "result": {
+          "status": "ok",
+          "found": false,
+          "answer": null,
+          "suggest_handoff": true
+        }
+      }
+    ],
+    "handoff_summary": {
+      "intent": "faq",
+      "reason": "out_of_kb"
+    }
+  },
+  {
+    "call_id": "call-timeout-103",
+    "resolved": false,
+    "escalated": true,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Yes, please book it."
+      },
+      {
+        "role": "assistant",
+        "content": "I could not complete your booking because our scheduling service timed out after a retry. Would you like me to connect you with a human receptionist?"
+      }
+    ],
+    "tool_calls": [
+      {
+        "turn": 3,
+        "tool": "book",
+        "arguments": {},
+        "status": "timeout",
+        "result": {
+          "status": "timeout",
+          "attempts": 2,
+          "retried": true
+        }
+      }
+    ],
+    "handoff_summary": {
+      "intent": "book",
+      "reason": "api_timeout"
+    }
+  }
+]

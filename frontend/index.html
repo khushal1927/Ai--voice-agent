@@ -26,6 +26,15 @@
     .badge.speaking { border-color: var(--blue); color: #93c5fd; }
     .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1rem; padding: 1rem 1.25rem; max-width: 1280px; margin: 0 auto; }
     @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .grid { padding: 0.75rem; }
+      .kpis { grid-template-columns: 1fr; }
+      .controls button { flex: 1 1 auto; }
+    }
+    .table-wrap { overflow-x: auto; }
+    .call-item { padding: 0.45rem 0.55rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.4rem; cursor: pointer; background: #0f172a; }
+    .call-item:hover { border-color: var(--blue); }
+    .call-detail { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem; font-size: 0.8rem; max-height: 220px; overflow-y: auto; white-space: pre-wrap; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
     .card h2 { margin: 0; font-size: 0.98rem; color: #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
     .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -135,7 +144,16 @@
           <span>Live Bookings</span>
           <button id="refreshBookingsBtn" class="secondary" style="padding:0.3rem 0.65rem;font-size:0.76rem;">Refresh</button>
         </h2>
-        <div id="bookingsContainer" class="empty">Checking /api/appointments...</div>
+        <div id="bookingsContainer" class="empty table-wrap">Checking /api/appointments...</div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Past Calls &amp; Tool Traces</span>
+          <button id="refreshCallsBtn" class="secondary" style="padding:0.3rem 0.65rem;font-size:0.76rem;">Refresh</button>
+        </h2>
+        <div id="callsContainer" class="empty">No recorded calls yet.</div>
+        <div id="callDetailBox" class="call-detail" style="display:none;"></div>
       </div>
     </section>
   </main>
@@ -260,6 +278,45 @@
       }
     }
 
+    async function refreshCalls() {
+      const box = document.getElementById("callsContainer");
+      const detailBox = document.getElementById("callDetailBox");
+      try {
+        const res = await fetch("/api/calls?limit=10");
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          box.className = "empty";
+          box.textContent = "No recorded calls yet.";
+          return;
+        }
+        box.className = "";
+        box.innerHTML = rows.map((c) => {
+          const badge = c.escalated ? "escalated" : (c.resolved ? "resolved" : "active");
+          const tools = Array.isArray(c.tool_calls) ? c.tool_calls.length : 0;
+          return `<div class="call-item" data-call-id="${c.call_id}"><strong>${c.call_id}</strong> &middot; ${badge} &middot; ${tools} tool(s)</div>`;
+        }).join("");
+        box.querySelectorAll(".call-item").forEach((el) => {
+          el.onclick = async () => {
+            const id = el.getAttribute("data-call-id");
+            const dRes = await fetch(`/api/calls/${encodeURIComponent(id)}`);
+            if (!dRes.ok) return;
+            const detail = await dRes.json();
+            detailBox.style.display = "block";
+            detailBox.textContent = JSON.stringify({
+              call_id: detail.call_id,
+              resolved: detail.resolved,
+              escalated: detail.escalated,
+              slots: detail.slots,
+              handoff_summary: detail.handoff_summary,
+              tool_calls: (detail.tool_calls || []).map((t) => ({ tool: t.tool, status: t.status })),
+              transcript: detail.transcript,
+            }, null, 2);
+          };
+        });
+      } catch {}
+    }
+
     connectBtn.onclick = () => {
       if (ws && ws.readyState === WebSocket.OPEN) {
         ws.close();
@@ -300,6 +357,7 @@
             `STT ${Math.round(msg.stt_ms)} | LLM ${Math.round(msg.llm_ttft_ms)} | TTS ${Math.round(msg.tts_ttfb_ms)} | $${msg.call_cost_usd.toFixed(5)}`;
           refreshMetrics();
           refreshBookings();
+          refreshCalls();
         }
       };
 
@@ -372,8 +430,10 @@
 
     document.getElementById("refreshMetricsBtn").onclick = refreshMetrics;
     document.getElementById("refreshBookingsBtn").onclick = refreshBookings;
+    document.getElementById("refreshCallsBtn").onclick = refreshCalls;
     refreshMetrics();
     refreshBookings();
+    refreshCalls();
     setInterval(refreshBookings, 5000);
   </script>
 </body>

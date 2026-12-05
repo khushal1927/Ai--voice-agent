@@ -4,6 +4,7 @@ import asyncio
 import time
 from dataclasses import dataclass
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
@@ -53,13 +54,17 @@ class ScenarioResult:
         }
 
 
-async def build_eval_harness(*, human_available: bool = True) -> dict[str, Any]:
+async def build_eval_harness(
+    *,
+    human_available: bool = True,
+    faq_path: Path | None = None,
+) -> dict[str, Any]:
     """Create isolated seeded store, sandbox, MCP client, and BookingDialogEngine."""
     store = InMemoryBookingStore()
     await seed_booking_store(store, start_date=EVAL_REF_DATE)
     sandbox = MockSandboxSuite()
     booking_tools = BookingToolset(store, sandbox, reference_date=EVAL_REF_DATE)
-    faq_kb = FAQKnowledgeBase()
+    faq_kb = FAQKnowledgeBase(faq_path) if faq_path is not None else FAQKnowledgeBase()
     handoff_mgr = HandoffManager(store, human_available=human_available)
     mcp_server = build_mcp_server(booking_tools, faq_kb, handoff_mgr)
     mcp_client = MCPToolClient(mcp_server)
@@ -127,8 +132,8 @@ async def run_turn(
     }
 
 
-async def eval_scenario_01() -> ScenarioResult:
-    h = await build_eval_harness()
+async def eval_scenario_01(faq_path: Path | None = None) -> ScenarioResult:
+    h = await build_eval_harness(faq_path=faq_path)
     history: list[dict[str, str]] = []
     out = await run_turn(
         h["engine"], "sc-01", "Hi, what are your clinic hours on Saturday?", history
@@ -149,8 +154,8 @@ async def eval_scenario_01() -> ScenarioResult:
     )
 
 
-async def eval_scenario_02() -> ScenarioResult:
-    h = await build_eval_harness()
+async def eval_scenario_02(faq_path: Path | None = None) -> ScenarioResult:
+    h = await build_eval_harness(faq_path=faq_path)
     history: list[dict[str, str]] = []
     out = await run_turn(
         h["engine"],
@@ -525,9 +530,14 @@ SCENARIO_EVALUATORS = [
 ]
 
 
-async def run_all_scenarios() -> dict[str, Any]:
+async def run_all_scenarios(faq_path: Path | None = None) -> dict[str, Any]:
     """Run all 10 scenarios and compute aggregate PS-01 evaluation metrics."""
-    results = [await fn() for fn in SCENARIO_EVALUATORS]
+    results: list[ScenarioResult] = []
+    for fn in SCENARIO_EVALUATORS:
+        if fn in (eval_scenario_01, eval_scenario_02):
+            results.append(await fn(faq_path=faq_path))
+        else:
+            results.append(await fn())
     total = len(results)
     completed = sum(1 for r in results if r.task_completed)
     false_confirmations = sum(1 for r in results if r.false_confirmation)

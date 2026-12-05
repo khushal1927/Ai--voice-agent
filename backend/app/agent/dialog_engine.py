@@ -102,6 +102,9 @@ FAQ_HINT_WORDS = (
     "package",
     "offer",
     "do you",
+    "how much",
+    "what is",
+    "tell me about",
 )
 
 
@@ -450,6 +453,14 @@ class BookingDialogEngine:
         ):
             state.intent = "cancel"
             state.status = "collecting"
+        elif (
+            not state.intent
+            and any(w in lowered for w in FAQ_HINT_WORDS)
+            and not any(w in lowered for w in ("book", "appointment", "slot", "kar do"))
+            and state.date is None
+            and state.time is None
+        ):
+            state.intent = "faq"
         elif any(
             w in lowered
             for w in (
@@ -468,8 +479,6 @@ class BookingDialogEngine:
                 state.intent = "book"
                 if state.status == "idle":
                     state.status = "collecting"
-        elif not state.intent and any(w in lowered for w in FAQ_HINT_WORDS):
-            state.intent = "faq"
 
         # 6. Handle FAQ queries cleanly (Scenarios 1 & 2)
         if state.intent == "faq" or (not state.intent and "?" in user_text):

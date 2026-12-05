@@ -1,7 +1,7 @@
 # Phase Plan Overview
 
-Master tracker for **voice-agent** (**Khushal** & **Manthan**), aligned with the PS-01 AI Voice Agent brief.  
-**Deadline**: **4 December, 10:30 AM**.  
+Master tracker for **voice-agent** (**Khushal** & **Manthan**), aligned with the **GDG on Campus VCET · PS-01 AI Voice Agent** brief.  
+**Deadline**: **5 December, 11:59 PM IST** ([Submission Form](https://forms.gle/jZaEh8n4NYMNFtok6)).  
 Allowed statuses: `Not started` | `In progress` | `Done`.
 
 ## Phase Tracker
@@ -16,12 +16,12 @@ Allowed statuses: `Not started` | `In progress` | `Done`.
 | Phase 5 | Minimal demo Dashboard (Call UI, transcript, bookings, latency/cost panel) | **Should** | **Khushal & Manthan** | Done | [phase-5-frontend-dashboard.md](phase-5-frontend-dashboard.md) |
 | Phase 6 | Hinglish & noise handling (Scenario 7) + mock sandbox APIs | **Should** | **Khushal & Manthan** | Done | [phase-6-standout-features.md](phase-6-standout-features.md) |
 | Phase 7 | Feature freeze, performance/cost report, failure-recovery demo, README | **Must** | **Khushal & Manthan** | In progress | [phase-7-demo-submission.md](phase-7-demo-submission.md) |
-| Phase 8 | Self-Improving Voice Agent (human-gated proposals + rollback) | **Optional** | **Khushal & Manthan** | Not started | [phase-8-innovation-track.md](phase-8-innovation-track.md) |
+| Phase 8 | Signature Innovation Track: Self-Improving Voice Agent (human-gated proposals + rollback) | **Bonus (Grand Prize)** | **Khushal & Manthan** | Done | [phase-8-innovation-track.md](phase-8-innovation-track.md) |
 
-## Deadline Triage (4 December, 10:30 AM)
-1. **Must first**: Complete Phases 0, 1, 2, 3, 4, and 7 so the core voice loop, deterministic DB + MCP booking, 10-scenario evals, and demo/report are guaranteed ready.
-2. **Next (`Should`)**: Ship the minimal demo Dashboard (Phase 5), Cost per Successfully Resolved Call report, and Hinglish/noise handling (Phase 6).
-3. **Only if time remains (`Optional`)**: Attempt Phase 8 (Self-Improving loop) strictly after Phases 0–7 are done and verified.
+## Deadline Triage (5 December, 11:59 PM IST)
+1. **Must first (Done: Phases 0–4; Active: Phase 7)**: Core voice loop, deterministic DB + MCP booking, 10-scenario evals, and performance report are complete; finalize demo rehearsal, 1080p backup recording, workshop attendance check (5% rubric), and official portal submission.
+2. **Delivered (`Should`: Phases 5–6)**: Minimal demo Dashboard, Cost per Successfully Resolved Call (`$0.008011`), and Hinglish/noise handling (Scenario 7) are complete.
+3. **Grand Prize Differentiator (`Bonus`: Phase 8)**: Implement the human-gated Self-Improving Voice Agent loop before the 5 December, 11:59 PM IST freeze if demo rehearsal and submission prep stay on schedule.
 
 ## Parallel Work & Conflict-Free Ownership
 

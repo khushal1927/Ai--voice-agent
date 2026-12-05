@@ -7,7 +7,7 @@
 Establish a reproducible local development environment, runnable FastAPI service skeleton with `/health`, typed environment configuration, structured JSON logging, linting, and baseline CI.
 
 ## Deliverables
-- Python virtual environment and pinned `pyproject.toml` / `requirements.txt`
+- Python virtual environment and pinned `pyproject.toml`
 - FastAPI entrypoint with `GET /health` checking app & DB readiness
 - Typed settings loader in `backend/app/core/config.py` reading `.env`
 - Structured JSON logger in `backend/app/core/logging.py` with request/call correlation IDs
