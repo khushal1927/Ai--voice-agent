@@ -49,7 +49,7 @@ async def seed_booking_store(
         await store.upsert_service(record)
         service_names[record.service_id] = record.name
 
-    slot_count = 0
+    slots_batch: list[SlotRecord] = []
     for offset in range(days_ahead):
         target_day = base_date + timedelta(days=offset)
         if target_day.weekday() not in open_days:
@@ -58,15 +58,17 @@ async def seed_booking_store(
         for svc in services_data:
             svc_id = svc["service_id"]
             for slot_time in slot_times:
-                slot = SlotRecord(
-                    slot_id=make_slot_id(svc_id, day_iso, slot_time),
-                    service_id=svc_id,
-                    date=day_iso,
-                    time=slot_time,
-                    status="available",
+                slots_batch.append(
+                    SlotRecord(
+                        slot_id=make_slot_id(svc_id, day_iso, slot_time),
+                        service_id=svc_id,
+                        date=day_iso,
+                        time=slot_time,
+                        status="available",
+                    )
                 )
-                await store.upsert_slot(slot)
-                slot_count += 1
+    await store.upsert_slots_bulk(slots_batch)
+    slot_count = len(slots_batch)
 
     sample_count = 0
     for sample in payload.get("sample_appointments", []):

@@ -1,5 +1,7 @@
 # Environment & secrets
 .env
+.env.*
+!.env.example
 .env.local
 .env.*.local
 
@@ -19,6 +21,7 @@ env/
 .ruff_cache/
 .mypy_cache/
 .coverage
+.coverage.*
 htmlcov/
 
 # Node / Frontend
@@ -53,6 +56,11 @@ pnpm-debug.log*
 # Logs & OS / IDE files
 *.log
 .DS_Store
+Desktop.ini
 Thumbs.db
 .vscode/
 .idea/
+
+# Phase 8 runtime proposal/rollback artifacts
+data/proposals/proposal_*.json
+data/proposals/rollback_*.json

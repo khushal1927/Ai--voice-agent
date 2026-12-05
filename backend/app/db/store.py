@@ -5,7 +5,7 @@ import logging
 import uuid
 from typing import Any, Protocol
 
-from pymongo import ASCENDING, AsyncMongoClient
+from pymongo import ASCENDING, AsyncMongoClient, UpdateOne
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from app.core.config import Settings
@@ -47,6 +47,7 @@ class BookingStore(Protocol):
     async def list_services(self) -> list[dict[str, Any]]: ...
     async def upsert_service(self, service: ServiceRecord) -> None: ...
     async def upsert_slot(self, slot: SlotRecord) -> None: ...
+    async def upsert_slots_bulk(self, slots: list[SlotRecord]) -> None: ...
     async def upsert_customer(self, customer: CustomerRecord) -> None: ...
 
     async def find_slots(
@@ -144,6 +145,12 @@ class InMemoryBookingStore:
             existing = self._slots.get(slot.slot_id)
             if existing is None:
                 self._slots[slot.slot_id] = slot.to_dict()
+
+    async def upsert_slots_bulk(self, slots: list[SlotRecord]) -> None:
+        async with self._lock:
+            for slot in slots:
+                if slot.slot_id not in self._slots:
+                    self._slots[slot.slot_id] = slot.to_dict()
 
     async def upsert_customer(self, customer: CustomerRecord) -> None:
         async with self._lock:
@@ -501,6 +508,15 @@ class MongoBookingStore:
             {"$setOnInsert": slot.to_dict()},
             upsert=True,
         )
+
+    async def upsert_slots_bulk(self, slots: list[SlotRecord]) -> None:
+        if not slots:
+            return
+        ops = [
+            UpdateOne({"slot_id": s.slot_id}, {"$setOnInsert": s.to_dict()}, upsert=True)
+            for s in slots
+        ]
+        await self._slots.bulk_write(ops, ordered=False)
 
     async def upsert_customer(self, customer: CustomerRecord) -> None:
         clean_phone = _norm_phone(customer.phone)
